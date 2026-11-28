@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>بوابة الكاشير | ماما نورة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="data.js?v=1"></script>
+  <script src="loyalty.js?v=1"></script>
+  <script src="pos.js?v=1"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'Tajawal', 'sans-serif'] },
+          colors: { mnBlue: '#0B6EB0', mnDark: '#08548A', mnSky: '#7DC8E3', mnLight: '#EFF8FF' },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background-color: #F1F5F9; color: #0F172A; font-family: 'Cairo', sans-serif; }
+    @media print { body * { visibility: hidden; } #orderDetailPrintArea, #orderDetailPrintArea * { visibility: visible; } #orderDetailPrintArea { position: fixed; inset: 0; background: #fff !important; color: #000 !important; padding: 20px; } }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- LOCK SCREEN (Password: شاورما) -->
+  <main id="lockScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-sky-50 to-slate-100">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-6 shadow-xl">
+      <img src="assets/logo-blue.webp" alt="ماما نورة" class="h-14 w-auto mx-auto object-contain" />
+      <div class="space-y-1">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mnLight border border-sky-200 text-mnBlue text-xs font-extrabold"><i data-lucide="lock" class="w-3.5 h-3.5"></i><span>بوابة الموظفين فقط</span></span>
+        <h1 class="text-2xl font-black text-slate-900 pt-1">بوابة الكاشير — ماما نورة</h1>
+      </div>
+      <form id="loginForm" class="space-y-4 text-start">
+        <div>
+          <label for="passInput" class="block text-xs font-bold text-slate-600 mb-1.5">كلمة المرور</label>
+          <input id="passInput" type="password" required placeholder="••••••••" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-300 text-center text-base font-bold focus:outline-none focus:border-mnBlue" />
+          <p id="passError" class="hidden text-xs text-rose-600 font-bold text-center mt-2">كلمة المرور غير صحيحة</p>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm cursor-pointer">دخول</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- DASHBOARD -->
+  <div id="dashboardApp" class="hidden min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-mnBlue text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="assets/logo-white.webp" alt="ماما نورة" class="h-9 w-auto object-contain" />
+          <div><span class="block text-sm font-black">لوحة الكاشير</span><span class="text-[11px] text-sky-100 font-bold">استقبال مباشر + نقطة البيع + النقاط</span></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="tabPosBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer"><i data-lucide="calculator" class="w-4 h-4"></i><span>نقطة البيع (طلب كاشير)</span></button>
+          <button id="tabLiveBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer">الطلبات المباشرة</button>
+          <button id="tabScannerBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer"><i data-lucide="scan-line" class="w-4 h-4"></i><span>مسح QR والنقاط</span></button>
+          <button id="tabArchiveBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer">السجل السنوي</button>
+          <button id="lockNowBtn" type="button" aria-label="قفل" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 cursor-pointer"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><p class="text-xs text-slate-500 font-bold">طلبات جديدة</p><p id="kpiNew" class="text-3xl font-black text-amber-600 mt-1 tabular-nums">0</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><p class="text-xs text-slate-500 font-bold">قيد التحضير</p><p id="kpiPrep" class="text-3xl font-black text-mnBlue mt-1 tabular-nums">0</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><p class="text-xs text-slate-500 font-bold">مكتملة</p><p id="kpiDone" class="text-3xl font-black text-emerald-600 mt-1 tabular-nums">0</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><p class="text-xs text-slate-500 font-bold">المبيعات</p><p id="kpiSales" class="text-3xl font-black text-slate-900 mt-1 tabular-nums">0 ر.س</p></div>
+      </div>
+
+      <section id="posPanel" class="hidden space-y-5"></section>
+
+      <section id="livePanel" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="liveStatusFilters" class="flex flex-wrap gap-2"></div>
+          <select id="liveRegionFilter" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold"><option value="all">جميع المناطق</option><option value="riyadh">منطقة الرياض</option><option value="eastern">المنطقة الشرقية</option></select>
+        </div>
+        <div id="liveOrdersGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="liveEmptyState" class="hidden text-center py-14 bg-white rounded-3xl border border-slate-200 text-slate-500 font-bold">لا توجد طلبات حالياً</div>
+      </section>
+
+      <section id="scannerPanel" class="hidden grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 space-y-4 shadow-sm">
+          <div class="flex items-center justify-between"><div><h2 class="text-base font-black">مسح QR العميل</h2><p class="text-xs text-slate-500">كاميرا مباشرة أو قارئ باركود</p></div><button id="toggleCamBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer"><i data-lucide="camera" class="w-4 h-4"></i><span id="toggleCamLabel">تشغيل الكاميرا</span></button></div>
+          <div id="cameraReaderWrap" class="hidden rounded-2xl overflow-hidden border border-slate-300 bg-black p-1"><div id="barcodeCameraReader" class="w-full min-h-[210px]"></div></div>
+          <form id="manualScanForm" class="flex gap-2"><input id="scanCodeInput" type="text" dir="ltr" placeholder="MNM-XXXXXXXX-XXX أو 05XXXXXXXX" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-end" /><button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black cursor-pointer">بحث</button></form>
+          <div id="scanFeedback" class="hidden rounded-xl p-3 text-xs font-bold"></div>
+        </div>
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+          <div id="scannedCustomerEmpty" class="py-12 text-center text-xs text-slate-500">بانتظار مسح رمز QR العميل</div>
+          <div id="scannedCustomerCard" class="hidden space-y-4"></div>
+        </div>
+      </section>
+
+      <section id="archivePanel" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-black">سجل الطلبات السنوي</h2>
+            <div class="flex gap-2">
+              <button id="exportCsvBtn" type="button" class="px-4 py-2 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer">تصدير CSV</button>
+              <button id="exportJsonBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-300 text-xs font-black cursor-pointer">JSON</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <select id="dbYearFilter" class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"><option value="all">كل السنوات</option><option value="2026" selected>2026</option><option value="2025">2025</option></select>
+            <select id="dbMonthFilter" class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"><option value="all">جميع الأشهر</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+            <input id="dbDateFilter" type="date" class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
+            <input id="dbSearchInput" type="search" placeholder="بحث برقم الطلب / الجوال..." class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm text-start"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600"><tr><th class="p-3.5 text-start">التاريخ</th><th class="p-3.5 text-start">الرقم</th><th class="p-3.5 text-start">العميل</th><th class="p-3.5 text-start">الفرع</th><th class="p-3.5 text-start">الدفع</th><th class="p-3.5 text-start">الإجمالي</th><th class="p-3.5 text-start">النقاط</th><th class="p-3.5 text-start">الحالة</th></tr></thead><tbody id="archiveTableBody" class="divide-y divide-slate-100"></tbody></table></div>
+          <div id="archiveEmpty" class="hidden p-10 text-center text-slate-500 text-sm">لا توجد طلبات مطابقة</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 shadow-sm">
+          <h3 class="text-sm font-black">رابط خادم Resend OTP</h3>
+          <div class="flex flex-wrap gap-2"><input id="resendWebhookInput" type="url" dir="ltr" placeholder="https://mama-noura-otp.your-name.workers.dev/send-otp" class="flex-1 min-w-[240px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" /><button id="saveWebhookBtn" type="button" class="px-4 py-2 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer">حفظ</button></div>
+          <p id="webhookSavedMsg" class="hidden text-xs text-emerald-600 font-bold">تم الحفظ بنجاح.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MADA TERMINAL MODAL -->
+  <div id="madaTerminalModal" class="hidden fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm p-4 flex items-center justify-center"><div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-6 shadow-2xl"><div id="madaTerminalBody"></div></div></div>
+
+  <!-- FAST ORDER DETAILS POPUP MODAL -->
+  <div id="orderDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm p-3 sm:p-5 flex items-center justify-center">
+    <div class="w-full max-w-2xl max-h-[92vh] bg-white rounded-3xl border border-slate-200 flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-mnLight">
+        <div class="flex items-center gap-3"><h3 id="modalOrderId" class="text-xl font-black text-slate-900">#MN-0000</h3><span id="modalOrderBadge" class="px-3 py-1 rounded-full border text-xs font-extrabold"></span></div>
+        <div class="flex items-center gap-2">
+          <button id="printOrderBtn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><i data-lucide="printer" class="w-4 h-4 text-mnBlue"></i><span>طباعة</span></button>
+          <button id="closeOrderModalBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div id="orderDetailPrintArea" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+      <div id="modalOrderActions" class="p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const MN_CASHIER_KEYS = { orders: 'mn_ksa_orders_v1', resendWebhook: 'mn_ksa_resend_webhook_v1' };
+    const MN_STATUS_UI = {
+      new: { label: 'طلب جديد', cls: 'text-amber-700 bg-amber-50 border-amber-300' },
+      preparing: { label: 'قيد التحضير', cls: 'text-sky-700 bg-sky-50 border-sky-300' },
+      ready: { label: 'جاهز', cls: 'text-indigo-700 bg-indigo-50 border-indigo-300' },
+      completed: { label: 'مكتمل', cls: 'text-emerald-700 bg-emerald-50 border-emerald-300' },
+      cancelled: { label: 'ملغي', cls: 'text-rose-700 bg-rose-50 border-rose-300' },
+    };
+    function cRead(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+    function cWrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+    let orders = cRead(MN_CASHIER_KEYS.orders, []);
+    let activeTab = 'pos', liveStatus = 'all', liveRegion = 'all', openModalOrderId = null, scannedPhone = null, html5Qr = null, camActive = false;
+    let syncChannel = null;
+    try {
+      syncChannel = new BroadcastChannel('mama_noura_ksa_orders');
+      syncChannel.onmessage = (ev) => { if (ev.data && ev.data.type === 'ORDERS_UPDATED') { orders = cRead(MN_CASHIER_KEYS.orders, orders); renderDashboard(); if (openModalOrderId) renderOrderDetailModal(openModalOrderId); if (scannedPhone) renderScannedCustomer(scannedPhone); } };
+    } catch (e) {}
+    window.addEventListener('storage', (ev) => { if (ev.key === MN_CASHIER_KEYS.orders || (window.MamaLoyalty && ev.key === MamaLoyalty.LOYALTY_KEY)) { orders = cRead(MN_CASHIER_KEYS.orders, []); renderDashboard(); if (openModalOrderId) renderOrderDetailModal(openModalOrderId); if (scannedPhone) renderScannedCustomer(scannedPhone); } });
+
+    window.getMnCashierOrders = () => orders;
+    window.appendMnCashierOrder = (newOrd) => { orders.unshift(newOrd); saveAndSync(); renderDashboard(); };
+    function saveAndSync() { cWrite(MN_CASHIER_KEYS.orders, orders); if (syncChannel) { try { syncChannel.postMessage({ type: 'ORDERS_UPDATED' }); } catch (e) {} } }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('passInput').value.trim() === 'شاورما') {
+        document.getElementById('passError').classList.add('hidden');
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('dashboardApp').classList.remove('hidden');
+        document.getElementById('resendWebhookInput').value = cRead(MN_CASHIER_KEYS.resendWebhook, '');
+        renderDashboard();
+      } else document.getElementById('passError').classList.remove('hidden');
+    });
+
+    function stopCamera() {
+      if (html5Qr && camActive) { html5Qr.stop().catch(() => {}).finally(() => { camActive = false; document.getElementById('cameraReaderWrap').classList.add('hidden'); document.getElementById('toggleCamLabel').textContent = 'تشغيل الكاميرا'; }); }
+    }
+    function showScanFb(msg, err) { const el = document.getElementById('scanFeedback'); el.textContent = msg; el.className = `rounded-xl p-3 text-xs font-bold border ${err ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}`; el.classList.remove('hidden'); }
+    function handleLookup(raw) {
+      const val = String(raw || '').trim(); if (!val || !window.MamaLoyalty) return;
+      const ver = MamaLoyalty.verifyMemberCode(val);
+      const phone = ver ? ver.phone : (/^05\d{8}$/.test(val.replace(/\s+/g, '')) ? val.replace(/\s+/g, '') : null);
+      if (!phone) { showScanFb('رمز QR غير صالح.', true); return; }
+      scannedPhone = phone; showScanFb(`تم التحقق: ${MamaLoyalty.makeMemberCode(phone)}`, false); renderScannedCustomer(phone);
+    }
+    function renderScannedCustomer(phone) {
+      const emp = document.getElementById('scannedCustomerEmpty'), card = document.getElementById('scannedCustomerCard');
+      if (!phone || !window.MamaLoyalty) { emp.classList.remove('hidden'); card.classList.add('hidden'); return; }
+      emp.classList.add('hidden'); card.classList.remove('hidden');
+      const sum = MamaLoyalty.getCustomerSummary(phone);
+      const custOrders = orders.filter((o) => o.customerPhone === phone);
+      const name = (custOrders[0] && custOrders[0].customerName) || (sum.history[0] && sum.history[0].customerName) || 'عميل ماما نورة';
+      const pending = custOrders.filter((o) => o.fulfillment === 'pickup' && o.status !== 'cancelled' && !o.pointsAwarded);
+      card.innerHTML = `<div class="rounded-2xl bg-mnLight border border-sky-200 p-4 flex items-center justify-between"><div><span class="text-xs font-black text-mnBlue">${sum.tier.name}</span><h3 class="text-lg font-black">${name}</h3><p dir="ltr" class="text-xs text-slate-500 text-end">${phone} • ${sum.memberCode}</p></div><div class="text-end"><span class="text-3xl font-black text-mnBlue">${sum.balance}</span><span class="block text-xs font-bold text-slate-600">نقطة (= ${sum.sarValue} ر.س)</span></div></div>
+      <div class="space-y-2"><h4 class="text-xs font-black">طلبات استلام معلّقة (${pending.length})</h4>${pending.length === 0 ? '<p class="text-xs text-slate-500">لا توجد طلبات استلام معلّقة.</p>' : pending.map((o) => { const pts = MamaLoyalty.calculateOrderPoints(o.total).total; return `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between"><div class="text-xs"><strong>#${o.id} • ${o.total} ر.س</strong><span class="block text-mnBlue">+${pts} نقطة</span></div><button type="button" data-credit-pickup="${o.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black cursor-pointer">اعتماد النقاط</button></div>`; }).join('')}</div>
+      <form id="instoreReceiptForm" class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5"><div class="flex justify-between text-xs font-black"><span>نقاط فاتورة مباشرة</span><span id="instorePtsPrev" class="text-mnBlue">+0 نقطة</span></div><div class="grid sm:grid-cols-3 gap-2"><input id="instoreAmt" type="number" min="1" required placeholder="المبلغ (ريال)" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold" /><input id="instoreRef" type="text" placeholder="رقم الفاتورة" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs" /><button type="submit" class="px-3 py-2 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer">اعتماد</button></div></form>`;
+      const ai = document.getElementById('instoreAmt'), pv = document.getElementById('instorePtsPrev');
+      ai.oninput = () => { pv.textContent = `+${MamaLoyalty.calculateOrderPoints(Number(ai.value)).total} نقطة`; };
+      document.getElementById('instoreReceiptForm').onsubmit = (e) => {
+        e.preventDefault(); const sar = Number(ai.value); if (!sar) return;
+        const pts = MamaLoyalty.calculateOrderPoints(sar).total, ref = document.getElementById('instoreRef').value.trim() || `POS-${Date.now().toString().slice(-5)}`;
+        const r = MamaLoyalty.recordTransaction({ phone, customerName: name, delta: pts, type: 'earn_instore', orderId: ref, reason: `فاتورة فرع #${ref} (${sar} ر.س)` });
+        if (r.ok) { saveAndSync(); showScanFb(`تمت إضافة +${pts} نقطة بنجاح`, false); renderScannedCustomer(phone); }
+      };
+    }
+
+    function updateOrderStatus(oid, st) {
+      const ord = orders.find((o) => o.id === oid); if (!ord) return;
+      ord.status = st;
+      if (st === 'completed' && ord.fulfillment === 'delivery' && !ord.pointsAwarded && window.MamaLoyalty) {
+        const pts = MamaLoyalty.calculateOrderPoints(ord.total).total;
+        if (pts > 0) { const r = MamaLoyalty.recordTransaction({ phone: ord.customerPhone, customerName: ord.customerName, delta: pts, type: 'earn_delivery', orderId: ord.id, reason: `نقاط توصيل #${ord.id} (${ord.total} ر.س)` }); if (r.ok) { ord.pointsAwarded = true; ord.pointsAwardedAmount = pts; } }
+      }
+      if (st === 'cancelled' && ord.pointsRedeemed > 0 && !ord.pointsRefunded && window.MamaLoyalty) {
+        const rf = MamaLoyalty.recordTransaction({ phone: ord.customerPhone, customerName: ord.customerName, delta: ord.pointsRedeemed, type: 'refund_redeem', orderId: ord.id, reason: `استرداد نقاط طلب ملغي #${ord.id}` });
+        if (rf.ok) ord.pointsRefunded = true;
+      }
+      saveAndSync(); renderDashboard(); if (openModalOrderId === oid) renderOrderDetailModal(oid);
+    }
+
+    function openOrderDetailModal(id) { openModalOrderId = id; renderOrderDetailModal(id); document.getElementById('orderDetailModal').classList.remove('hidden'); if (window.lucide) window.lucide.createIcons(); }
+    function closeOrderDetailModal() { openModalOrderId = null; document.getElementById('orderDetailModal').classList.add('hidden'); }
+    function renderOrderDetailModal(id) {
+      const o = orders.find((x) => x.id === id); if (!o) { closeOrderDetailModal(); return; }
+      const st = MN_STATUS_UI[o.status] || MN_STATUS_UI.new;
+      document.getElementById('modalOrderId').textContent = `#${o.id}`;
+      const b = document.getElementById('modalOrderBadge'); b.textContent = st.label; b.className = `px-3 py-1 rounded-full border text-xs font-extrabold ${st.cls}`;
+      const mapBtn = o.coords ? `<a href="https://www.google.com/maps?q=${o.coords.lat},${o.coords.lng}" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-mnBlue text-white text-xs font-black mt-2">فتح الموقع</a>` : '';
+      document.getElementById('orderDetailPrintArea').innerHTML = `
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5"><p class="text-slate-500 font-bold">العميل</p><p class="text-base font-black">${o.customerName}</p><a href="tel:${o.customerPhone}" dir="ltr" class="font-extrabold text-mnBlue">${o.customerPhone}</a></div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5"><p class="text-slate-500 font-bold">الفرع</p><p class="font-black text-mnBlue">${o.branchName}</p><p class="text-slate-600">${o.fulfillment === 'delivery' ? 'توصيل: ' + o.address : 'استلام من الفرع'}</p>${mapBtn}</div>
+        </div>
+        ${(o.fulfillment === 'pickup' && o.payment === 'عند الاستلام' && o.status !== 'completed' && o.status !== 'cancelled') ? `
+          <div id="modalPickupQrBox" class="rounded-2xl bg-mnLight border border-sky-300 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2"><div><h4 class="text-xs font-black text-mnBlue">مسح QR العميل وتحديد نقاط الخصم (دفع عند الاستلام)</h4></div><button id="modalQrCamBtn" type="button" class="px-3 py-1.5 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer">تصوير QR</button></div>
+            <div id="modalQrCamWrap" class="hidden rounded-xl overflow-hidden bg-black p-1"><div id="modalQrCamReader" class="w-full min-h-[160px]"></div></div>
+            <div class="flex gap-2"><input id="modalQrInput" type="text" dir="ltr" value="${o.memberCode || ''}" placeholder="رمز QR / العضوية..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-end" /><button id="modalQrVerifyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-black cursor-pointer">تحقق</button></div>
+            <div id="modalQrRedeemArea" class="hidden rounded-xl bg-white border border-emerald-300 p-3 space-y-2"></div>
+          </div>` : ''}
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden">
+          <div class="divide-y divide-slate-200">${o.items.map((it) => `<div class="p-3.5 flex justify-between text-xs font-bold"><span>${it.qty}× ${it.name} (${it.optionLabel || ''})</span><span class="text-mnBlue font-black">${it.unitPrice * it.qty} ر.س</span></div>`).join('')}</div>
+          <div class="p-3.5 bg-white border-t border-slate-200 flex justify-between text-base font-black"><span>الإجمالي (${o.payment})</span><span class="text-mnBlue text-xl">${o.total} ر.س</span></div>
+        </div>`;
+
+      const acts = [];
+      if (o.status === 'new') acts.push(`<button type="button" data-next="preparing" data-oid="${o.id}" class="flex-1 py-3 rounded-xl bg-mnBlue text-white font-black text-sm cursor-pointer">قبول وبدء التحضير</button>`);
+      else if (o.status === 'preparing') acts.push(`<button type="button" data-next="ready" data-oid="${o.id}" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-black text-sm cursor-pointer">جاهز للاستلام / التوصيل</button>`);
+      else if (o.status === 'ready') acts.push(`<button type="button" data-next="completed" data-oid="${o.id}" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white font-black text-sm cursor-pointer">إنهاء التسليم</button>`);
+      if (o.status !== 'completed' && o.status !== 'cancelled') acts.push(`<button type="button" data-next="cancelled" data-oid="${o.id}" class="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-black cursor-pointer">إلغاء</button>`);
+      document.getElementById('modalOrderActions').innerHTML = acts.join('') || `<span class="text-xs text-slate-500 font-bold">الطلب مغلق (${st.label})</span>`;
+
+      if (document.getElementById('modalPickupQrBox') && window.MamaLoyalty) {
+        let mCam = null;
+        const showRedeem = (phone) => {
+          const sum = MamaLoyalty.getCustomerSummary(phone), area = document.getElementById('modalQrRedeemArea');
+          area.classList.remove('hidden');
+          const maxPts = Math.floor(Math.min(sum.balance, Math.floor(o.total) * 100) / 100) * 100;
+          if (maxPts < 100) { area.innerHTML = `<p class="text-xs font-bold text-slate-600">الرصيد ${sum.balance} نقطة (أقل من 100 نقطة للخصم).</p>`; return; }
+          let chosen = 0;
+          const draw = () => {
+            const disc = Math.floor(chosen / 100), rem = Math.max(0, o.total - disc);
+            area.innerHTML = `<div class="flex justify-between text-xs font-black"><span>الرصيد: ${sum.balance} نقطة (${sum.sarValue} ر.س)</span><span class="text-mnBlue">المتبقي: ${rem} ر.س</span></div><div class="flex flex-wrap items-center gap-2"><button id="mPtsM" type="button" class="w-8 h-8 rounded-lg bg-slate-100 font-black cursor-pointer">-</button><input id="mPtsI" type="number" min="0" max="${maxPts}" step="100" value="${chosen}" class="w-24 px-2 py-1 rounded-lg border border-slate-300 text-center text-xs font-black" /><button id="mPtsP" type="button" class="w-8 h-8 rounded-lg bg-slate-100 font-black cursor-pointer">+</button><button id="mPtsA" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-black cursor-pointer">استخدام الكل (${Math.floor(maxPts/100)} ر.س)</button></div><button id="mApply" type="button" class="w-full py-2.5 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer">تفعيل الخصم (-${disc} ر.س) وتحصيل ${rem} ر.س بالصرافة</button>`;
+            document.getElementById('mPtsM').onclick = () => { chosen = Math.max(0, chosen - 100); draw(); };
+            document.getElementById('mPtsP').onclick = () => { chosen = Math.min(maxPts, chosen + 100); draw(); };
+            document.getElementById('mPtsA').onclick = () => { chosen = maxPts; draw(); };
+            document.getElementById('mPtsI').onchange = (ev) => { chosen = Math.max(0, Math.min(maxPts, Math.floor(Number(ev.target.value || 0) / 100) * 100)); draw(); };
+            document.getElementById('mApply').onclick = () => {
+              const d = Math.floor(chosen / 100);
+              if (d > 0) {
+                const rt = MamaLoyalty.recordTransaction({ phone, customerName: o.customerName, delta: -chosen, type: 'redeem', orderId: o.id, reason: `خصم QR استلام #${o.id} (-${d} ر.س)` });
+                if (!rt.ok) { alert(rt.error); return; }
+                o.subtotal = o.subtotal || o.total; o.pointsRedeemed = (o.pointsRedeemed || 0) + chosen; o.pointsDiscountSar = (o.pointsDiscountSar || 0) + d; o.total = Math.max(0, o.total - d);
+              }
+              if (!o.pointsAwarded && o.total > 0) {
+                const ep = MamaLoyalty.calculateOrderPoints(o.total).total;
+                if (ep > 0) { const et = MamaLoyalty.recordTransaction({ phone, customerName: o.customerName, delta: ep, type: 'earn_pickup', orderId: o.id, reason: `نقاط استلام #${o.id} (${o.total} ر.س)` }); if (et.ok) { o.pointsAwarded = true; o.pointsAwardedAmount = ep; } }
+              }
+              o.status = 'completed'; saveAndSync(); renderDashboard(); closeOrderDetailModal();
+              if (window.MamaPos) MamaPos.showMadaModal(o, 'MD-' + Math.floor(100000 + Math.random() * 900000));
+            };
+          };
+          draw();
+        };
+        document.getElementById('modalQrVerifyBtn').onclick = () => {
+          const v = document.getElementById('modalQrInput').value.trim(), vr = MamaLoyalty.verifyMemberCode(v);
+          const ph = vr ? vr.phone : (/^05\d{8}$/.test(v) ? v : null);
+          if (!ph) { alert('رمز QR غير صالح'); return; }
+          showRedeem(ph);
+        };
+        document.getElementById('modalQrCamBtn').onclick = () => {
+          if (!window.Html5Qrcode) return;
+          document.getElementById('modalQrCamWrap').classList.remove('hidden');
+          if (!mCam) mCam = new Html5Qrcode('modalQrCamReader');
+          mCam.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 200, height: 130 } }, (txt) => { mCam.stop().catch(() => {}); document.getElementById('modalQrCamWrap').classList.add('hidden'); document.getElementById('modalQrInput').value = txt.trim(); const vr = MamaLoyalty.verifyMemberCode(txt.trim()); if (vr) showRedeem(vr.phone); }, () => {}).catch(() => document.getElementById('modalQrCamWrap').classList.add('hidden'));
+        };
+      }
+    }
+
+    function getFilteredArchive() {
+      const y = document.getElementById('dbYearFilter').value, m = document.getElementById('dbMonthFilter').value, d = document.getElementById('dbDateFilter').value, q = document.getElementById('dbSearchInput').value.trim().toLowerCase();
+      return orders.filter((o) => (y === 'all' || String(o.year) === y) && (m === 'all' || String(o.month) === m) && (!d || o.isoDate === d) && (!q || `${o.id} ${o.customerName} ${o.customerPhone} ${o.branchName}`.toLowerCase().includes(q)));
+    }
+    function renderArchiveTable() {
+      const rows = getFilteredArchive(), tb = document.getElementById('archiveTableBody'), emp = document.getElementById('archiveEmpty');
+      if (!rows.length) { tb.innerHTML = ''; emp.classList.remove('hidden'); return; }
+      emp.classList.add('hidden');
+      tb.innerHTML = rows.map((o) => { const st = MN_STATUS_UI[o.status] || MN_STATUS_UI.new; return `<tr data-open-detail="${o.id}" class="hover:bg-slate-50 cursor-pointer"><td class="p-3.5 text-slate-500">${o.isoDate}</td><td class="p-3.5 font-black">#${o.id}</td><td class="p-3.5 font-bold">${o.customerName}<span dir="ltr" class="block text-[11px] text-mnBlue">${o.customerPhone}</span></td><td class="p-3.5">${o.branchName}</td><td class="p-3.5 font-bold">${o.payment}</td><td class="p-3.5 font-black">${o.total} ر.س</td><td class="p-3.5 font-bold text-emerald-700">${o.pointsAwarded ? '+' + o.pointsAwardedAmount : '—'}</td><td class="p-3.5"><span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${st.cls}">${st.label}</span></td></tr>`; }).join('');
+    }
+    function renderDashboard() {
+      document.getElementById('posPanel').classList.toggle('hidden', activeTab !== 'pos');
+      document.getElementById('livePanel').classList.toggle('hidden', activeTab !== 'live');
+      document.getElementById('scannerPanel').classList.toggle('hidden', activeTab !== 'scanner');
+      document.getElementById('archivePanel').classList.toggle('hidden', activeTab !== 'archive');
+      document.getElementById('tabPosBtn').className = `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer ${activeTab === 'pos' ? 'bg-white text-mnBlue' : 'bg-white/15 text-white hover:bg-white/25'}`;
+      document.getElementById('tabLiveBtn').className = `px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer ${activeTab === 'live' ? 'bg-white text-mnBlue' : 'bg-white/15 text-white hover:bg-white/25'}`;
+      document.getElementById('tabScannerBtn').className = `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer ${activeTab === 'scanner' ? 'bg-white text-mnBlue' : 'bg-white/15 text-white hover:bg-white/25'}`;
+      document.getElementById('tabArchiveBtn').className = `px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer ${activeTab === 'archive' ? 'bg-white text-mnBlue' : 'bg-white/15 text-white hover:bg-white/25'}`;
+      if (activeTab === 'pos' && window.MamaPos) MamaPos.renderPosPanel();
+
+      const regOrds = liveRegion === 'all' ? orders : orders.filter((o) => o.regionId === liveRegion);
+      document.getElementById('kpiNew').textContent = regOrds.filter((o) => o.status === 'new').length;
+      document.getElementById('kpiPrep').textContent = regOrds.filter((o) => o.status === 'preparing').length;
+      document.getElementById('kpiDone').textContent = regOrds.filter((o) => o.status === 'completed').length;
+      document.getElementById('kpiSales').textContent = `${regOrds.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0)} ر.س`;
+
+      const tabs = [{ id: 'all', l: `الكل (${regOrds.length})` }, { id: 'new', l: `جديد (${regOrds.filter((o) => o.status === 'new').length})` }, { id: 'preparing', l: `قيد التحضير (${regOrds.filter((o) => o.status === 'preparing').length})` }, { id: 'ready', l: `جاهز (${regOrds.filter((o) => o.status === 'ready').length})` }, { id: 'completed', l: `مكتمل (${regOrds.filter((o) => o.status === 'completed').length})` }];
+      document.getElementById('liveStatusFilters').innerHTML = tabs.map((t) => `<button type="button" data-status-tab="${t.id}" class="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${liveStatus === t.id ? 'bg-mnBlue text-white' : 'bg-white border border-slate-300 text-slate-600'}">${t.l}</button>`).join('');
+      const list = liveStatus === 'all' ? regOrds : regOrds.filter((o) => o.status === liveStatus);
+      const grid = document.getElementById('liveOrdersGrid'), emp = document.getElementById('liveEmptyState');
+      if (!list.length) { grid.innerHTML = ''; emp.classList.remove('hidden'); }
+      else {
+        emp.classList.add('hidden');
+        grid.innerHTML = list.map((o) => { const st = MN_STATUS_UI[o.status] || MN_STATUS_UI.new; return `<article data-open-detail="${o.id}" class="bg-white rounded-2xl border border-slate-200 hover:border-mnBlue p-4 space-y-2.5 cursor-pointer shadow-sm"><div class="flex justify-between"><span class="text-base font-black">#${o.id}</span><span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${st.cls}">${st.label}</span></div><div class="text-xs space-y-0.5"><p class="font-bold">${o.customerName} <span dir="ltr" class="text-mnBlue">${o.customerPhone}</span></p><p class="text-slate-500">${o.branchName} • ${o.payment}</p></div><div class="pt-2 border-t border-slate-100 flex justify-between items-center"><span class="font-black text-mnBlue">${o.total} ر.س</span><span class="text-xs font-bold text-slate-500">عرض التفاصيل ←</span></div></article>`; }).join('');
+      }
+      renderArchiveTable(); if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.getElementById('tabPosBtn').onclick = () => { stopCamera(); activeTab = 'pos'; renderDashboard(); };
+    document.getElementById('tabLiveBtn').onclick = () => { stopCamera(); if (window.MamaPos) MamaPos.stopPosCamera(); activeTab = 'live'; renderDashboard(); };
+    document.getElementById('tabScannerBtn').onclick = () => { if (window.MamaPos) MamaPos.stopPosCamera(); activeTab = 'scanner'; renderDashboard(); };
+    document.getElementById('tabArchiveBtn').onclick = () => { stopCamera(); if (window.MamaPos) MamaPos.stopPosCamera(); activeTab = 'archive'; renderDashboard(); };
+    document.getElementById('lockNowBtn').onclick = () => { stopCamera(); if (window.MamaPos) MamaPos.stopPosCamera(); document.getElementById('passInput').value = ''; document.getElementById('dashboardApp').classList.add('hidden'); document.getElementById('lockScreen').classList.remove('hidden'); };
+    document.getElementById('liveRegionFilter').onchange = (e) => { liveRegion = e.target.value; renderDashboard(); };
+    ['dbYearFilter', 'dbMonthFilter', 'dbDateFilter', 'dbSearchInput'].forEach((id) => { document.getElementById(id).oninput = renderArchiveTable; document.getElementById(id).onchange = renderArchiveTable; });
+    document.getElementById('saveWebhookBtn').onclick = () => { cWrite(MN_CASHIER_KEYS.resendWebhook, document.getElementById('resendWebhookInput').value.trim()); const m = document.getElementById('webhookSavedMsg'); m.classList.remove('hidden'); setTimeout(() => m.classList.add('hidden'), 2200); };
+    document.getElementById('closeOrderModalBtn').onclick = closeOrderDetailModal;
+    document.getElementById('orderDetailModal').onclick = (e) => { if (e.target.id === 'orderDetailModal') closeOrderDetailModal(); };
+    document.getElementById('printOrderBtn').onclick = () => window.print();
+    document.getElementById('manualScanForm').onsubmit = (e) => { e.preventDefault(); handleLookup(document.getElementById('scanCodeInput').value); };
+    document.getElementById('toggleCamBtn').onclick = () => {
+      if (camActive) { stopCamera(); return; }
+      if (!window.Html5Qrcode) return;
+      document.getElementById('cameraReaderWrap').classList.remove('hidden');
+      if (!html5Qr) html5Qr = new Html5Qrcode('barcodeCameraReader');
+      html5Qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 120 } }, (txt) => { document.getElementById('scanCodeInput').value = txt.trim(); handleLookup(txt.trim()); stopCamera(); }, () => {}).then(() => { camActive = true; document.getElementById('toggleCamLabel').textContent = 'إيقاف'; }).catch(() => document.getElementById('cameraReaderWrap').classList.add('hidden'));
+    };
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-status-tab]'); if (t) { liveStatus = t.getAttribute('data-status-tab'); renderDashboard(); return; }
+      const n = e.target.closest('[data-next]'); if (n) { e.stopPropagation(); updateOrderStatus(n.getAttribute('data-oid'), n.getAttribute('data-next')); return; }
+      const cp = e.target.closest('[data-credit-pickup]');
+      if (cp && window.MamaLoyalty) {
+        const oid = cp.getAttribute('data-credit-pickup'), ord = orders.find((o) => o.id === oid);
+        if (ord && !ord.pointsAwarded) {
+          const pts = MamaLoyalty.calculateOrderPoints(ord.total).total;
+          const r = MamaLoyalty.recordTransaction({ phone: ord.customerPhone, customerName: ord.customerName, delta: pts, type: 'earn_pickup', orderId: ord.id, reason: `استلام طلب #${ord.id} (${ord.total} ر.س)` });
+          if (r.ok) { ord.pointsAwarded = true; ord.pointsAwardedAmount = pts; saveAndSync(); showScanFb(`تمت إضافة +${pts} نقطة`, false); renderDashboard(); if (scannedPhone) renderScannedCustomer(scannedPhone); }
+        }
+        return;
+      }
+      const d = e.target.closest('[data-open-detail]'); if (d) openOrderDetailModal(d.getAttribute('data-open-detail'));
+    });
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const rows = getFilteredArchive(), csv = '\uFEFF' + [['التاريخ','الرقم','العميل','الجوال','الفرع','الدفع','الإجمالي','النقاط','الحالة'].join(','), ...rows.map((o) => [o.isoDate, o.id, `"${o.customerName}"`, o.customerPhone, `"${o.branchName}"`, `"${o.payment}"`, o.total, o.pointsAwardedAmount || 0, o.status].join(','))].join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `mama-noura-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    };
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getFilteredArchive(), null, 2)], { type: 'application/json' })); a.download = `mama-noura-db-${new Date().toISOString().slice(0,10)}.json`; a.click();
+    };
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
