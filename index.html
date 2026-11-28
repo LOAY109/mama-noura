@@ -1,21 +1,699 @@
-<!DOCTYPE html><html lang="ar" dir="rtl" class="scroll-smooth"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ماما نورة | Mama Noura — الطلب المباشر</title><meta name="description" content="تطبيق الطلب المباشر لمطعم ماما نورة في المملكة العربية السعودية — الشاورما، المشاوي، البروستد، الفطائر، الفلافل، والعصائر الطازجة." /><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>tailwind.config={theme:{extend:{fontFamily:{sans:['Cairo','Tajawal','system-ui','sans-serif'],body:['Tajawal','Cairo','sans-serif']},colors:{mnBlue:'#0B6EB0',mnDark:'#08548A',mnSky:'#7DC8E3',mnLight:'#EFF8FF',mnInk:'#0F172A',mnMuted:'#64748B',mnAmber:'#D97706'}}}};</script><link rel="stylesheet" href="styles.css?v=1" /></head><body class="antialiased selection:bg-mnBlue selection:text-white pb-20 md:pb-0">
-<div id="splashScreen" role="status" aria-live="polite" class="fixed inset-0 z-[100] bg-white flex flex-col items-center justify-center px-6"><div class="flex flex-col items-center gap-6 max-w-xs w-full"><div class="logo-liquid-stage"><img src="assets/logo-blue.webp" alt="جاري تحميل ماما نورة" class="logo-liquid-ghost" /><div id="splashLiquidMask" class="logo-liquid-fill-mask"><img src="assets/logo-blue.webp" alt="" class="logo-liquid-fill-img" /><svg id="splashWaveSvg" class="liquid-wave-strip" viewBox="0 0 400 20" preserveAspectRatio="none" style="top:100%;"><path d="M0,10 Q50,0 100,10 T200,10 T300,10 T400,10 L400,20 L0,20 Z" fill="rgba(125,200,227,0.6)"></path></svg></div></div><div class="w-full space-y-2 text-center"><div class="h-2 w-full rounded-full bg-slate-200 overflow-hidden"><div id="splashProgressBar" class="h-full rounded-full bg-gradient-to-l from-mnBlue to-mnSky transition-all duration-150" style="width:0%;"></div></div><div class="flex items-center justify-between text-xs font-bold"><span id="splashStatusText" class="text-mnMuted">جاري تجهيز المنيو الطازج...</span><span id="splashPercent" class="text-mnBlue tabular-nums">0%</span></div><p id="splashSpeedBadge" class="text-[11px] text-slate-400 font-body">جاري التحميل...</p></div></div></div>
-<div id="regionGateModal" class="hidden fixed inset-0 z-[85] bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center"><div class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-2xl"><div class="text-center space-y-3"><img src="assets/logo-blue.webp" alt="ماما نورة" class="h-14 w-auto mx-auto object-contain" /><h2 class="text-2xl font-black text-mnInk">اختر منطقتك للبدء</h2><p class="text-xs sm:text-sm text-mnMuted font-body">فروع ماما نورة تخدمك في الرياض والمنطقة الشرقية. حدّد منطقتك لعرض أقرب فرع.</p></div><div id="regionGateGrid" class="grid sm:grid-cols-2 gap-3"></div></div></div>
-<header class="fixed top-0 inset-x-0 z-40 mn-glass-nav border-b border-slate-200"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2"><a href="#top" aria-label="ماما نورة" class="flex items-center shrink-0"><img src="assets/logo-blue.webp" alt="شعار ماما نورة" class="h-9 sm:h-11 w-auto object-contain" /></a><nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-6 text-sm font-bold text-slate-600"><a href="#featured" class="hover:text-mnBlue transition-colors">الأكثر طلباً</a><a href="#menu" class="hover:text-mnBlue transition-colors">قائمة الطعام (52 صنف)</a><a href="#branches" class="hover:text-mnBlue transition-colors">الفروع</a></nav><div class="flex items-center gap-1.5 sm:gap-2"><button id="openRegionBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-mnLight hover:bg-sky-100 border border-sky-200 text-mnBlue text-xs font-extrabold cursor-pointer transition-colors"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span id="navRegionLabel" class="max-w-[84px] truncate">الرياض</span></button><button id="openQrFullBtn" type="button" aria-label="رمز QR الخاص بك" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black cursor-pointer transition-colors"><i data-lucide="qr-code" class="w-4 h-4 text-mnSky"></i><span>QR</span></button><button id="openVipBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-xs font-extrabold cursor-pointer transition-colors"><i data-lucide="award" class="w-4 h-4"></i><span id="navVipPoints" class="tabular-nums">نقاطي</span></button><button id="openAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-mnInk text-xs font-bold cursor-pointer transition-colors"><i data-lucide="user" class="w-4 h-4 text-mnBlue"></i><span id="navUserLabel" class="max-w-[76px] truncate hidden sm:inline">دخول</span></button><button id="openCartBtn" type="button" aria-label="السلة" class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-mnBlue hover:bg-mnDark text-white text-xs sm:text-sm font-black cursor-pointer shadow-sm transition-colors"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span class="hidden sm:inline">السلة</span><span id="navCartCount" class="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-white text-mnBlue text-[11px] font-black">0</span></button></div></div></header>
-<main id="top" class="pt-[64px]">
-<div id="liveOrderBanner" class="hidden sticky top-[64px] z-30 bg-mnBlue text-white border-b border-mnDark"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"><div class="flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span><span id="liveBannerOrderId" class="font-black">طلب #MN-1001</span><span id="liveBannerStatus" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white font-bold text-xs">تم استلام الطلب</span></div><button id="bannerOpenTrackerBtn" type="button" class="inline-flex items-center gap-1 text-xs font-black text-sky-100 hover:text-white cursor-pointer"><span>متابعة الطلب</span><i data-lucide="chevron-left" class="w-4 h-4"></i></button></div></div>
-<section class="relative overflow-hidden bg-gradient-to-b from-sky-50/90 via-white to-[#F7FAFC] border-b border-slate-200"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center"><div class="lg:col-span-6 space-y-6"><div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-sky-200 shadow-sm text-xs font-extrabold text-mnBlue"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span id="heroRegionStatus">منطقة الرياض • الطلب المباشر مفتوح</span></div><div class="space-y-3"><h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-mnInk leading-[1.2] tracking-tight">أصالة الشاورما والمشاوي<span class="block text-mnBlue mt-1">والعصائر الطازجة يومياً</span></h1><p class="text-sm sm:text-base text-slate-600 font-body leading-relaxed max-w-xl">تصفّح قائمة ماما نورة الرسمية بـ 52 صنفاً بالصور والأسعار الفعلية — شاورما الدجاج واللحم، البروستد الذهبي، المشاوي على الفحم، الفطائر الساخنة، والعصائر الطبيعية 100%.</p></div><div class="flex flex-wrap items-center gap-3"><a href="#menu" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm shadow-lg shadow-mnBlue/25 transition-all"><i data-lucide="utensils" class="w-4 h-4"></i><span>اطلب من المنيو الآن</span></a><a href="tel:920012026" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-300 text-mnInk font-extrabold text-sm transition-colors"><i data-lucide="phone" class="w-4 h-4 text-mnBlue"></i><span dir="ltr">920012026</span></a></div><div class="grid grid-cols-3 gap-3 pt-2 max-w-md"><div class="rounded-2xl bg-white border border-slate-200 p-3 text-center shadow-sm"><span class="block text-lg sm:text-xl font-black text-mnBlue">52 صنف</span><span class="text-[11px] font-bold text-mnMuted">بالصور والأسعار</span></div><div class="rounded-2xl bg-white border border-slate-200 p-3 text-center shadow-sm"><span class="block text-lg sm:text-xl font-black text-mnInk">9 فروع</span><span class="text-[11px] font-bold text-mnMuted">الرياض والشرقية</span></div><div class="rounded-2xl bg-white border border-slate-200 p-3 text-center shadow-sm"><span class="block text-lg sm:text-xl font-black text-mnAmber">8 ر.س</span><span class="text-[11px] font-bold text-mnMuted">ساندوتش الشاورما</span></div></div></div><div class="lg:col-span-6"><div class="relative rounded-[28px] overflow-hidden border-4 border-white shadow-2xl shadow-mnBlue/15 bg-white"><img src="assets/hero.webp" alt="شاورما ومشاوي وعصائر ماما نورة الطازجة" class="w-full h-72 sm:h-[390px] object-cover" /><div class="absolute bottom-4 inset-x-4 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 p-3.5 flex items-center justify-between gap-3 shadow-lg"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-mnBlue text-white flex items-center justify-center shrink-0"><i data-lucide="flame" class="w-5 h-5"></i></span><div><span class="block text-[11px] font-bold text-mnBlue">طلب مباشر بدون عمولات</span><span class="text-sm font-black text-mnInk">شاورما • مشاوي • بروستد • عصائر</span></div></div><span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-black text-xs shrink-0">★ 4.4</span></div></div></div></div></section>
-<section id="featured" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 space-y-6"><div class="flex items-end justify-between gap-3"><div><span class="text-xs font-extrabold text-mnBlue">اختيارات زبائن ماما نورة</span><h2 class="text-2xl sm:text-3xl font-black text-mnInk mt-0.5">الأكثر طلباً اليوم</h2></div><a href="#menu" class="text-xs sm:text-sm font-extrabold text-mnBlue hover:underline">عرض المنيو الكامل ←</a></div><div id="featuredGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div></section>
-<section id="menu" class="py-12 bg-white border-y border-slate-200"><div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6"><div class="flex flex-col md:flex-row md:items-end justify-between gap-4"><div><span class="text-xs font-extrabold text-mnBlue">قائمة الطعام الرسمية</span><h2 class="text-2xl sm:text-3xl font-black text-mnInk mt-0.5">منيو ماما نورة الكامل</h2></div><div class="relative w-full md:w-80"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"></i><input id="menuSearchInput" type="search" placeholder="ابحث: شاورما، بروستد، أوصال، رمان..." class="w-full ps-10 pe-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-mnInk placeholder:text-slate-400 focus:outline-none focus:border-mnBlue" /></div></div><div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist"></div><div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div><div id="emptyMenuState" class="hidden text-center py-12 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"><p class="text-mnInk font-extrabold">ما لقينا صنف يطابق بحثك</p><button id="resetFiltersBtn" type="button" class="px-4 py-2 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer">عرض كل الأصناف</button></div></div></section>
-<section id="branches" class="py-14 max-w-7xl mx-auto px-4 sm:px-6 space-y-6"><div class="flex flex-wrap items-end justify-between gap-3"><div><span class="text-xs font-extrabold text-mnBlue">الرياض والمنطقة الشرقية</span><h2 class="text-2xl sm:text-3xl font-black text-mnInk mt-0.5">فروع ماما نورة الرسمية</h2></div><span class="px-3.5 py-1.5 rounded-xl bg-mnLight border border-sky-200 text-mnBlue text-xs font-black">طلبات الاستلام: 920012026</span></div><div id="branchRegionTabs" class="flex flex-wrap gap-2"></div><div id="branchTabs" class="flex flex-wrap gap-2"></div><div id="branchDetailCard" class="mn-card rounded-3xl p-6 sm:p-8 shadow-sm"></div></section>
-</main>
-<footer class="mn-pattern text-white py-10"><div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4"><div class="flex items-center gap-3.5"><img src="assets/logo-white.webp" alt="ماما نورة" class="h-10 w-auto object-contain" /><span class="text-xs sm:text-sm font-bold text-sky-100">• المملكة العربية السعودية</span></div><div class="flex items-center gap-4 text-xs font-bold text-sky-100"><span>الرقم الموحد: <strong dir="ltr" class="text-white">920012026</strong></span><span>© ماما نورة</span></div></div></footer>
-<div class="md:hidden fixed bottom-0 inset-x-0 z-30 mn-glass-nav border-t border-slate-200 px-3 py-2"><div class="grid grid-cols-3 gap-2"><a id="mobileCallBtn" href="tel:920012026" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-mnInk text-xs font-extrabold"><i data-lucide="phone" class="w-4 h-4 text-mnBlue"></i><span>اتصال</span></a><button id="mobileCartBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer"><i data-lucide="shopping-bag" class="w-4 h-4"></i><span id="mobileCartLabel">السلة (0)</span></button><button id="mobileQrBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black cursor-pointer"><i data-lucide="qr-code" class="w-4 h-4 text-mnSky"></i><span>رمز QR</span></button></div></div>
-<div id="customizerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 flex items-end sm:items-center justify-center"><div class="w-full max-w-lg max-h-[92vh] bg-white rounded-3xl border border-slate-200 flex flex-col overflow-hidden shadow-2xl"><div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><img id="custThumb" src="" alt="" class="w-16 h-14 rounded-2xl object-cover border border-slate-200 shrink-0" /><div class="min-w-0"><span class="text-[11px] font-extrabold text-mnBlue">تخصيص الطلب</span><h3 id="custTitle" class="text-lg font-black text-mnInk truncate">اسم الصنف</h3><p id="custDesc" class="text-xs text-mnMuted line-clamp-2"></p></div></div><button id="closeCustomizerBtn" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-mnInk cursor-pointer shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button></div><div class="flex-1 overflow-y-auto p-5 space-y-5"><div class="space-y-2.5"><h4 id="custGroup1Title" class="text-xs font-black text-mnInk">الاختيار</h4><div id="custGroup1Options" class="grid grid-cols-2 gap-2"></div></div><div class="space-y-2.5"><h4 id="custExtrasTitle" class="text-xs font-black text-mnInk">إضافات</h4><div id="custExtraOptions" class="grid grid-cols-2 gap-2"></div></div><div class="space-y-1.5"><label for="custNoteInput" class="block text-xs font-black text-mnInk">ملاحظة للمطبخ (اختياري)</label><input id="custNoteInput" type="text" placeholder="مثال: بدون بصل، تحمير خفيف..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-mnInk focus:outline-none focus:border-mnBlue" /></div></div><div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3"><div class="inline-flex items-center gap-2 bg-white border border-slate-300 rounded-xl p-1"><button id="custQtyPlus" type="button" class="w-9 h-9 rounded-lg bg-mnBlue text-white flex items-center justify-center cursor-pointer"><i data-lucide="plus" class="w-4 h-4"></i></button><span id="custQtyVal" class="min-w-[24px] text-center text-sm font-black text-mnInk">1</span><button id="custQtyMinus" type="button" class="w-9 h-9 rounded-lg bg-slate-100 text-mnInk flex items-center justify-center cursor-pointer"><i data-lucide="minus" class="w-4 h-4"></i></button></div><button id="confirmCustomAddBtn" type="button" class="flex-1 inline-flex items-center justify-between px-5 py-3.5 rounded-xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm cursor-pointer"><span>أضف للسلة</span><span id="custFinalPrice">0 ر.س</span></button></div></div></div>
-<div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center"><div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 p-6 space-y-5 shadow-2xl"><div class="flex items-start justify-between gap-3"><div><h3 id="authModalTitle" class="text-xl font-black text-mnInk">تسجيل الدخول</h3><p id="authModalSub" class="text-xs text-mnMuted mt-1">أدخل بياناتك لإرسال رمز التحقق إلى بريدك الإلكتروني.</p></div><button id="closeAuthBtn" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-mnInk cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div><div id="authProfileState" class="hidden space-y-4"><div class="rounded-2xl bg-mnLight border border-sky-200 p-4 flex items-center gap-3.5"><span id="profileAvatarInitial" class="w-12 h-12 rounded-2xl bg-mnBlue text-white flex items-center justify-center font-black text-lg">م</span><div class="min-w-0"><p id="profileNameText" class="text-base font-black text-mnInk truncate"></p><p id="profilePhoneText" dir="ltr" class="text-xs text-mnBlue font-bold text-end"></p><p id="profileEmailText" dir="ltr" class="text-[11px] text-mnMuted truncate text-end"></p></div></div><button id="logoutBtn" type="button" class="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-extrabold text-sm cursor-pointer">تسجيل الخروج</button></div><form id="authStep1Form" class="space-y-3.5"><div><label for="authNameInput" class="block text-xs font-bold text-slate-600 mb-1">الاسم</label><input id="authNameInput" type="text" required placeholder="مثال: لؤي العنزي" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-mnInk focus:outline-none focus:border-mnBlue" /></div><div><label for="authPhoneInput" class="block text-xs font-bold text-slate-600 mb-1">رقم الجوال</label><input id="authPhoneInput" type="tel" inputmode="numeric" dir="ltr" required placeholder="05XXXXXXXX" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-mnInk text-end focus:outline-none focus:border-mnBlue" /></div><div><label for="authEmailInput" class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label><input id="authEmailInput" type="email" dir="ltr" required placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-sm text-mnInk text-end focus:outline-none focus:border-mnBlue" /></div><p id="authStep1Error" class="hidden text-xs text-rose-600 font-bold"></p><button type="submit" class="w-full py-3.5 rounded-xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm cursor-pointer">إرسال رمز التحقق</button></form><form id="authStep2Form" class="hidden space-y-4"><div class="rounded-2xl bg-mnLight border border-sky-200 p-3.5 text-center space-y-1"><p class="text-xs text-slate-600">تم إرسال رمز التحقق إلى</p><p id="otpTargetEmail" dir="ltr" class="text-sm font-black text-mnBlue"></p><p id="otpDeliveryNote" class="text-[11px] text-slate-500 pt-1"></p></div><div><label for="otpInput" class="block text-xs font-bold text-slate-600 mb-1.5 text-center">رمز التحقق (4 أرقام)</label><input id="otpInput" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="• • • •" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-300 text-center text-2xl font-black tracking-[0.6em] text-mnInk focus:outline-none focus:border-mnBlue" /><p id="otpError" class="hidden text-xs text-rose-600 font-bold text-center mt-1.5">رمز التحقق غير صحيح</p></div><button type="submit" class="w-full py-3.5 rounded-xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm cursor-pointer">تأكيد الدخول</button><button id="backToStep1Btn" type="button" class="text-xs text-mnMuted hover:text-mnInk font-bold cursor-pointer">تعديل البيانات</button></form></div></div>
-<div id="trackerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center"><div class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-2xl"><div class="p-5 border-b border-slate-200 flex items-center justify-between bg-mnLight"><div><span class="text-xs font-extrabold text-mnBlue">متابعة مباشرة</span><h3 id="trackerOrderTitle" class="text-xl font-black text-mnInk">حالة طلبك</h3></div><button id="closeTrackerBtn" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-mnInk cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div><div id="trackerModalBody" class="p-5 space-y-4 max-h-[75vh] overflow-y-auto"></div></div></div>
-<div id="cartOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex justify-end"><div class="w-full max-w-md bg-white h-full border-s border-slate-200 flex flex-col shadow-2xl"><div class="p-4 sm:p-5 border-b border-slate-200 space-y-3"><div class="flex items-center justify-between"><h3 class="text-lg font-black text-mnInk">السلة وطلباتك</h3><button id="closeCartBtn" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-mnInk cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div><div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200"><button id="tabCurrentCartBtn" type="button" class="py-2 rounded-lg text-xs font-black cursor-pointer">السلة الحالية</button><button id="tabOrderHistoryBtn" type="button" class="py-2 rounded-lg text-xs font-extrabold cursor-pointer">سجل الطلبات (<span id="historyCountBadge">0</span>)</button></div></div><div id="cartCurrentTabPanel" class="flex-1 flex flex-col min-h-0"><div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div><div class="p-4 border-t border-slate-200 bg-slate-50 space-y-3 max-h-[60vh] overflow-y-auto"><div class="grid grid-cols-2 gap-2"><button type="button" data-fulfill="pickup" class="fulfill-btn py-2.5 rounded-xl text-xs font-black cursor-pointer border"></button><button type="button" data-fulfill="delivery" class="fulfill-btn py-2.5 rounded-xl text-xs font-black cursor-pointer border"></button></div><div id="deliveryAddressWrap" class="hidden space-y-2.5 rounded-2xl bg-white border border-slate-200 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-black text-mnInk">موقع التوصيل</span><button id="autoLocateBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-mnBlue hover:bg-mnDark text-white text-[11px] font-black cursor-pointer"><i data-lucide="crosshair" class="w-3.5 h-3.5"></i><span>تحديد الموقع تلقائياً</span></button></div><div id="deliveryMiniMapWrap" class="hidden space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-[11px] text-mnMuted font-bold">خرائط جوجل المحدّثة</span><div class="inline-flex rounded-lg bg-slate-100 border border-slate-200 p-0.5 text-[10px] font-extrabold"><button id="mapLayerStreetBtn" type="button" class="px-2.5 py-1 rounded-md bg-mnBlue text-white cursor-pointer">خريطة</button><button id="mapLayerSatBtn" type="button" class="px-2.5 py-1 rounded-md text-slate-600 cursor-pointer">قمر صناعي</button></div></div><div id="deliveryMiniMap" class="w-full h-48 rounded-xl overflow-hidden border border-slate-200"></div><p id="mapCoordsReadout" class="text-[11px] text-mnBlue font-bold">اضغط أو اسحب الدبوس لتحديد موقعك بدقة</p></div><input id="deliveryAddressInput" type="text" placeholder="الحي / الشارع / وصف المنزل..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-mnInk focus:outline-none focus:border-mnBlue" /></div><div><label for="cartBranchSelect" class="block text-[11px] font-bold text-mnMuted mb-1">الفرع المختار</label><select id="cartBranchSelect" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-mnInk focus:outline-none focus:border-mnBlue"></select></div><div class="space-y-1.5"><span class="block text-[11px] font-bold text-mnMuted">طريقة الدفع</span><div id="paymentMethodsGrid" class="grid grid-cols-3 gap-1.5"></div></div><div id="cartLoyaltyBox" class="rounded-2xl bg-white border border-amber-200 p-3 space-y-2"><div class="flex items-center justify-between text-xs"><span class="inline-flex items-center gap-1.5 font-black text-amber-700"><i data-lucide="award" class="w-4 h-4"></i><span>النقاط</span></span><span id="cartEarnPreview" class="text-[11px] font-extrabold text-mnBlue">+0 نقطة</span></div><p id="cartPickupCodNote" class="hidden text-[11px] text-mnBlue font-bold pt-1 border-t border-slate-100">عند الاستلام: اعرض رمز QR للكاشير لتحديد النقاط والخصم مباشرة عند الدفع.</p><div id="cartRedeemRow" class="hidden pt-2 border-t border-slate-100 space-y-2"><div class="flex items-center justify-between text-[11px]"><span class="text-mnMuted">رصيدك: <strong id="cartAvailPts" class="text-mnInk">0 نقطة</strong> (<span id="cartAvailSar">0</span> ر.س)</span><span class="text-emerald-700 font-black">خصم: <span id="cartRedeemSar">0</span> ر.س</span></div><div class="flex items-center justify-between gap-2"><span class="text-[11px] text-mnMuted">100 نقطة = 1 ريال</span><div class="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-lg p-0.5"><button id="redeemPtsPlusBtn" type="button" class="w-7 h-7 rounded bg-mnBlue text-white font-black text-xs cursor-pointer">+</button><span id="cartRedeemPtsVal" class="min-w-[42px] text-center text-xs font-black text-mnInk tabular-nums">0</span><button id="redeemPtsMinusBtn" type="button" class="w-7 h-7 rounded bg-white border border-slate-300 text-mnInk font-black text-xs cursor-pointer">-</button><button id="redeemPtsAllBtn" type="button" class="px-2 h-7 rounded bg-emerald-600 text-white font-black text-[10px] cursor-pointer">الكل</button></div></div></div></div><input id="cartNotesInput" type="text" placeholder="ملاحظات عامة للطلب (اختياري)..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-mnInk" /><div class="flex items-center justify-between text-base font-black pt-1"><span class="text-mnMuted">الإجمالي النهائي</span><span id="cartTotalPrice" class="text-mnBlue text-xl tabular-nums">0 ر.س</span></div><button id="placeDirectOrderBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-mnBlue hover:bg-mnDark text-white text-sm font-black cursor-pointer shadow-md"><i data-lucide="send" class="w-4 h-4"></i><span>تأكيد وإرسال الطلب</span></button><div class="flex items-center justify-between"><button id="copyOrderBtn" type="button" class="text-xs font-bold text-mnBlue cursor-pointer">نسخ ملخص الطلب</button><button id="clearCartBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-rose-600 cursor-pointer">إفراغ السلة</button></div></div></div><div id="cartHistoryTabPanel" class="hidden flex-1 overflow-y-auto p-4 space-y-3"></div></div></div>
-<div id="vipModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm p-3 sm:p-4 flex items-center justify-center"><div class="w-full max-w-lg max-h-[92vh] bg-white rounded-3xl border border-slate-200 flex flex-col overflow-hidden shadow-2xl"><div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-mnLight"><div class="flex items-center gap-2.5"><span class="w-9 h-9 rounded-xl bg-mnBlue text-white flex items-center justify-center"><i data-lucide="award" class="w-5 h-5"></i></span><div><h3 class="text-base font-black text-mnInk">بطاقة العميل المميز</h3><p class="text-[11px] text-mnMuted">1 نقطة لكل 1 ريال • كل 100 نقطة = 1 ريال</p></div></div><button id="closeVipBtn" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-mnInk cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button></div><div id="vipModalBody" class="flex-1 overflow-y-auto p-5 space-y-5"></div></div></div>
-<div id="qrFullscreenModal" class="hidden fixed inset-0 z-[70] bg-slate-900/95 backdrop-blur-md p-4 flex flex-col items-center justify-center"><button id="closeQrFullBtn" type="button" class="fixed top-4 end-4 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i><span>إغلاق</span></button><div id="qrFullscreenBody" class="w-full max-w-sm"></div></div>
-<div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 start-1/2 -translate-x-1/2 z-[80] hidden px-5 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-2xl items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span id="toastMessage">تمت الإضافة</span></div>
-<script src="loyalty.js?v=1"></script><script src="data.js?v=1"></script><script src="app.js?v=1"></script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ماما نورة | MAMA NOURA — الشاورما والمشاوي والعصائر الطازجة منذ 1991</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('mn_ksa_theme_v1');
+        if (t === '"dark"' || t === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'Tajawal', 'sans-serif'] },
+          colors: {
+            mnBlue: '#0B6EB0',
+            mnDark: '#074F82',
+            mnSky: '#7DC8E3',
+            mnLight: '#EFF8FF',
+            mnAmber: '#D97706',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body class="min-h-screen antialiased pb-24 lg:pb-0">
+
+  <!-- ADAPTIVE LIQUID-FILL SPLASH SCREEN -->
+  <div id="splashScreen" class="fixed inset-0 z-[100] mn-pattern flex flex-col items-center justify-center p-6 text-white">
+    <div class="relative w-52 h-24 flex items-center justify-center">
+      <img src="assets/logo-white.webp" alt="ماما نورة" class="w-48 h-20 object-contain opacity-25" />
+      <div id="splashLiquidMask" class="absolute inset-0 flex items-center justify-center overflow-hidden" style="clip-path: inset(100% 0 0 0);">
+        <svg id="splashWaveSvg" class="absolute left-0 w-[200%] h-8 opacity-45 pointer-events-none" style="top: 94%;" viewBox="0 0 240 24" preserveAspectRatio="none">
+          <path d="M0 12 Q30 2 60 12 T120 12 T180 12 T240 12 L240 24 L0 24 Z" fill="#7DC8E3" />
+        </svg>
+        <img src="assets/logo-white.webp" alt="" class="w-48 h-20 object-contain relative z-10" />
+      </div>
+    </div>
+    <div class="w-60 mt-5 space-y-2 text-center">
+      <div class="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
+        <div id="splashProgressBar" class="h-full rounded-full bg-white transition-all duration-100" style="width: 0%;"></div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] font-bold text-sky-100">
+        <span id="splashStatusText">جاري تجهيز المنيو الطازج...</span>
+        <span id="splashPercent" class="tabular-nums">0%</span>
+      </div>
+      <span id="splashSpeedBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-sky-100">اتصال سريع</span>
+    </div>
+  </div>
+
+  <!-- STARTUP REGION GATE MODAL -->
+  <div id="regionGateModal" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-md p-4 flex items-center justify-center">
+    <div class="mn-modal-card mn-surface w-full max-w-md rounded-3xl border p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div class="text-center space-y-2">
+        <img src="assets/logo-blue.webp" alt="ماما نورة" class="h-11 mx-auto object-contain dark:hidden" />
+        <img src="assets/logo-white.webp" alt="ماما نورة" class="h-11 mx-auto object-contain hidden dark:block" />
+        <h2 class="text-xl font-black pt-1">اختر منطقتك</h2>
+        <p class="text-xs mn-muted">لعرض أقرب فروع ماما نورة وتفعيل الطلب المباشر.</p>
+      </div>
+      <div id="regionGateGrid" class="grid gap-3"></div>
+    </div>
+  </div>
+
+  <!-- LIVE EXECUTIVE ANNOUNCEMENT BAR (Controlled from admin.html) -->
+  <div id="liveAnnouncementBar" class="hidden text-white text-center text-xs sm:text-sm font-black px-4 py-2.5"></div>
+
+  <!-- CLEAN NON-SHRINKING STICKY HEADER -->
+  <header class="sticky top-0 z-40 mn-header-glass">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <a href="#top" class="flex items-center shrink-0" aria-label="ماما نورة">
+          <img src="assets/logo-blue.webp" alt="ماما نورة" class="h-9 sm:h-11 w-auto object-contain dark:hidden" />
+          <img src="assets/logo-white.webp" alt="ماما نورة" class="h-9 sm:h-11 w-auto object-contain hidden dark:block" />
+        </a>
+        <button id="openRegionBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl mn-surface-2 border text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer hover:border-mnBlue">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-mnBlue dark:text-mnSky shrink-0"></i>
+          <span id="navRegionLabel">الرياض</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 mn-muted shrink-0"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openQuickMenuBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-mnBlue hover:bg-mnDark text-white text-xs sm:text-sm font-black whitespace-nowrap shrink-0 cursor-pointer shadow-sm shadow-mnBlue/25">
+          <i data-lucide="utensils-crossed" class="w-4 h-4 shrink-0"></i>
+          <span>المنيو السريع</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="تبديل الوضع الداكن والفاتح" class="w-10 h-10 rounded-xl mn-surface-2 border flex items-center justify-center shrink-0 cursor-pointer hover:border-mnBlue">
+          <i data-lucide="moon" class="w-4 h-4 text-mnBlue dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 text-amber-400 hidden dark:block"></i>
+        </button>
+
+        <button id="openQrFullBtn" type="button" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl mn-surface-2 border text-xs font-black whitespace-nowrap shrink-0 cursor-pointer hover:border-mnBlue">
+          <i data-lucide="qr-code" class="w-4 h-4 text-mnBlue dark:text-mnSky shrink-0"></i>
+          <span>QR</span>
+        </button>
+
+        <button id="openVipBtn" type="button" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl mn-surface-2 border text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer hover:border-mnBlue">
+          <i data-lucide="award" class="w-4 h-4 text-mnAmber shrink-0"></i>
+          <span id="navVipPoints">نقاطي</span>
+        </button>
+
+        <button id="openAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl mn-surface-2 border text-xs sm:text-sm font-extrabold whitespace-nowrap shrink-0 cursor-pointer hover:border-mnBlue">
+          <i data-lucide="user" class="w-4 h-4 text-mnBlue dark:text-mnSky shrink-0"></i>
+          <span id="navUserLabel">دخول</span>
+        </button>
+
+        <button id="openCartBtn" type="button" class="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-black whitespace-nowrap shrink-0 cursor-pointer shadow-md">
+          <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
+          <span>السلة</span>
+          <span id="navCartCount" class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-mnBlue text-white text-[11px] font-black inline-flex items-center justify-center tabular-nums">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LIVE ORDER STATUS BANNER -->
+  <div id="liveOrderBanner" class="hidden sticky top-16 sm:top-[72px] z-30 mn-pattern text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+        <span id="liveBannerOrderId" class="font-black">طلب #MN-0000</span>
+        <span class="opacity-60">•</span>
+        <span id="liveBannerStatus" class="text-sky-100">جاري الاستقبال</span>
+      </div>
+      <button id="bannerOpenTrackerBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-white text-mnBlue text-xs font-black whitespace-nowrap shrink-0 cursor-pointer">تتبع الطلب</button>
+    </div>
+  </div>
+
+  <!-- KINETIC OPENING HERO -->
+  <section id="top" class="relative overflow-hidden mn-hero-mesh pt-8 pb-10 sm:pt-12 sm:pb-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mn-surface border text-xs font-extrabold text-mnBlue dark:text-mnSky shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="heroRegionStatus">منطقة الرياض • الطلب المباشر مفتوح</span>
+          </span>
+          <button id="heroSwitchRegionBtn" type="button" class="sm:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full mn-surface-2 border text-xs font-extrabold cursor-pointer">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-mnBlue dark:text-mnSky"></i>
+            <span id="heroMobileRegionName">الرياض</span>
+          </button>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-[3.4rem] font-black leading-[1.18] tracking-tight">
+          <span class="mn-mask-line mn-mask-delay-1">طعم <span class="relative inline-block text-mnBlue dark:text-mnSky">الشاورما
+            <svg class="absolute -bottom-2 left-0 w-full h-3 overflow-visible" viewBox="0 0 180 14" fill="none">
+              <path class="mn-kinetic-line" d="M4 10 C 48 2, 130 2, 176 9" stroke="#7DC8E3" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+          </span></span>
+          <br />
+          <span class="mn-mask-line mn-mask-delay-2">والمشاوي الأصيلة منذ <span class="text-mnBlue dark:text-mnSky">1991</span></span>
+        </h1>
+
+        <p class="mn-mask-line mn-mask-delay-3 text-sm sm:text-base mn-muted leading-relaxed max-w-xl">
+          شاورما طازجة على السيخ، فطائر بالفرن، مشاوي على الفحم، وعصائر طبيعية 100% من 10 فروع بالرياض والشرقية — مع نظام نقاط فعّال (1 نقطة لكل ريال + 100 نقطة ترحيبية عند التسجيل).
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button id="heroQuickMenuBtn" type="button" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm shadow-lg shadow-mnBlue/30 whitespace-nowrap cursor-pointer">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>عرض المنيو السريع</span>
+          </button>
+          <a href="#motionFilmSection" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl mn-surface border font-extrabold text-sm whitespace-nowrap hover:border-mnBlue">
+            <i data-lucide="play-circle" class="w-4 h-4 text-mnBlue dark:text-mnSky"></i>
+            <span>شاهد العرض التفاعلي</span>
+          </a>
+          <a href="tel:920012026" class="inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl mn-surface-2 border font-extrabold text-sm whitespace-nowrap">
+            <i data-lucide="phone-call" class="w-4 h-4 text-emerald-500"></i>
+            <span dir="ltr">920012026</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 relative">
+        <div id="heroMotionStage" class="relative mx-auto max-w-xl">
+          <div class="relative rounded-[2rem] overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl aspect-[16/11] bg-slate-200 dark:bg-slate-800">
+            <img src="assets/hero.webp" alt="أطباق ماما نورة" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
+            <div class="absolute bottom-4 inset-x-4 flex items-end justify-between gap-3 text-white">
+              <div>
+                <span class="inline-flex px-2.5 py-0.5 rounded-full bg-mnBlue/95 text-[10px] font-black">الأشهر بالمملكة</span>
+                <p class="text-base sm:text-lg font-black mt-1">شاورما ماما نورة الطازجة</p>
+              </div>
+              <button type="button" data-quick-add="shawarma-chicken-sw" class="px-3.5 py-2 rounded-xl bg-white text-mnBlue text-xs font-black whitespace-nowrap shrink-0 cursor-pointer shadow-lg">أضف فوراً • 8 ر.س</button>
+            </div>
+          </div>
+
+          <button type="button" data-quick-add="shawarma-chicken-dish" class="mn-float-1 hidden sm:flex items-center gap-2.5 p-2.5 pe-4 rounded-2xl mn-surface border shadow-xl absolute -top-5 -end-4 cursor-pointer z-10">
+            <img src="assets/menu/shawarma-chicken-dish.webp" alt="صحن شاورما دجاج" class="w-14 h-12 rounded-xl object-cover shrink-0" />
+            <div class="text-start">
+              <p class="text-xs font-black whitespace-nowrap">صحن شاورما دجاج</p>
+              <p class="text-[11px] font-extrabold text-mnBlue dark:text-mnSky">30 ر.س • أضف +</p>
+            </div>
+          </button>
+
+          <button type="button" data-quick-add="juice-strawberry" class="mn-float-2 hidden sm:flex items-center gap-2.5 p-2.5 pe-4 rounded-2xl mn-surface border shadow-xl absolute -bottom-5 -start-4 cursor-pointer z-10">
+            <img src="assets/menu/juice-strawberry.webp" alt="عصير فراولة طازج" class="w-14 h-12 rounded-xl object-cover shrink-0" />
+            <div class="text-start">
+              <p class="text-xs font-black whitespace-nowrap">عصير فراولة طازج</p>
+              <p class="text-[11px] font-extrabold text-rose-500">8 ر.س • طازج 100%</p>
+            </div>
+          </button>
+
+          <button type="button" data-quick-add="grills-mixed-dish" class="mn-float-3 hidden md:flex items-center gap-2 p-2 pe-3.5 rounded-2xl mn-surface border shadow-xl absolute top-1/2 -start-6 -translate-y-1/2 cursor-pointer z-10">
+            <img src="assets/menu/grills-mixed-dish.webp" alt="مشاوي مشكلة" class="w-12 h-11 rounded-xl object-cover shrink-0" />
+            <div class="text-start">
+              <p class="text-[11px] font-black whitespace-nowrap">مشاوي على الفحم</p>
+              <p class="text-[10px] font-extrabold text-mnAmber">46 ر.س</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KINETIC MARQUEE RIBBON -->
+  <div class="mn-marquee-wrap mn-pattern text-white py-3 overflow-hidden select-none">
+    <div class="mn-marquee-track gap-8 text-xs sm:text-sm font-black tracking-wide">
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="flame" class="w-4 h-4 text-sky-200"></i>شاورما طازجة على السيخ</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="sparkles" class="w-4 h-4 text-sky-200"></i>فطائر بالفرن الحجري</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="cup-soda" class="w-4 h-4 text-sky-200"></i>عصائر طبيعية 100%</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="award" class="w-4 h-4 text-sky-200"></i>1 نقطة لكل 1 ريال + 100 نقطة ترحيبية</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="map-pin" class="w-4 h-4 text-sky-200"></i>10 فروع بالرياض والشرقية</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="flame" class="w-4 h-4 text-sky-200"></i>شاورما طازجة على السيخ</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="sparkles" class="w-4 h-4 text-sky-200"></i>فطائر بالفرن الحجري</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="cup-soda" class="w-4 h-4 text-sky-200"></i>عصائر طبيعية 100%</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="award" class="w-4 h-4 text-sky-200"></i>1 نقطة لكل 1 ريال + 100 نقطة ترحيبية</span>
+      <span class="inline-flex items-center gap-2 whitespace-nowrap"><i data-lucide="map-pin" class="w-4 h-4 text-sky-200"></i>10 فروع بالرياض والشرقية</span>
+    </div>
+  </div>
+
+  <!-- SCROLL-SCRUBBED CINEMA MOTION-GRAPHICS FILM SECTION (3 CHOREOGRAPHED SCENES) -->
+  <section id="motionFilmSection" class="mn-film-track border-b border-slate-200/60 dark:border-slate-800/80">
+    <div class="mn-film-sticky mn-hero-mesh">
+      <!-- Rotating Architectural Rings -->
+      <div class="mn-film-bg-ring w-[340px] h-[340px] sm:w-[540px] sm:h-[540px]"></div>
+      <div class="mn-film-bg-ring w-[240px] h-[240px] sm:w-[390px] sm:h-[390px]" style="animation-direction: reverse; animation-duration: 18s;"></div>
+
+      <!-- Film Scene Indicator & Scrubber Bar -->
+      <div class="absolute top-5 inset-x-4 max-w-4xl mx-auto z-20 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-mnBlue text-white text-[11px] font-black tabular-nums" id="filmChapterBadge">01 / 03</span>
+          <span id="filmChapterLabel" class="text-xs font-extrabold mn-muted">مشهد الشاورما</span>
+        </div>
+        <div class="flex-1 max-w-xs h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="filmProgressFill" class="h-full rounded-full bg-mnBlue transition-all duration-75" style="width: 10%;"></div>
+        </div>
+        <div class="hidden sm:flex items-center gap-1.5">
+          <button type="button" data-film-jump="0" class="px-2.5 py-1 rounded-lg mn-surface border text-[11px] font-black cursor-pointer">الشاورما</button>
+          <button type="button" data-film-jump="1" class="px-2.5 py-1 rounded-lg mn-surface border text-[11px] font-black cursor-pointer">المشاوي</button>
+          <button type="button" data-film-jump="2" class="px-2.5 py-1 rounded-lg mn-surface border text-[11px] font-black cursor-pointer">العصائر</button>
+        </div>
+      </div>
+
+      <!-- SCENE 1: SHAWARMA MOTION SHOWCASE -->
+      <div id="filmScene0" class="mn-film-scene is-active">
+        <div class="max-w-5xl w-full grid md:grid-cols-12 gap-6 items-center relative z-10">
+          <div class="md:col-span-5 space-y-3 text-center md:text-start">
+            <span class="inline-flex px-3 py-1 rounded-full bg-mnBlue/15 text-mnBlue dark:text-mnSky text-xs font-black">01 • سيخ الشاورما الأصلي</span>
+            <h2 class="text-3xl sm:text-5xl font-black leading-tight">شاورما تُقصّ <span class="text-mnBlue dark:text-mnSky">ساخنة</span> لحظة بلحظة</h2>
+            <p class="text-xs sm:text-sm mn-muted">تتبيلة ماما نورة الخاصة منذ 1991 مع ثومية كريمية وخبز محمّص مقرمش.</p>
+            <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-1">
+              <button type="button" data-quick-add="shawarma-chicken-sw" class="px-4 py-2.5 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer shadow-md">أضف شاورما دجاج (8 ر.س)</button>
+              <button type="button" data-quick-add="shawarma-meat-sw" class="px-4 py-2.5 rounded-xl mn-surface border text-xs font-black cursor-pointer">شاورما لحم (9 ر.س)</button>
+            </div>
+          </div>
+          <div class="md:col-span-7 relative h-[280px] sm:h-[360px] flex items-center justify-center">
+            <img id="filmS1Left" src="assets/menu/shawarma-chicken-sw.webp" alt="ساندوتش شاورما دجاج" class="mn-film-dish w-44 sm:w-64 rounded-3xl border-4 border-white dark:border-slate-800 absolute start-2 sm:start-6 top-4" />
+            <img id="filmS1Right" src="assets/menu/shawarma-chicken-dish.webp" alt="صحن شاورما دجاج" class="mn-film-dish w-44 sm:w-64 rounded-3xl border-4 border-white dark:border-slate-800 absolute end-2 sm:end-6 bottom-4" />
+            <div id="filmS1Badge" class="absolute px-4 py-2 rounded-2xl bg-mnBlue text-white text-xs sm:text-sm font-black shadow-2xl">369 سعرة • ثومية طازجة</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: CHARCOAL GRILLS MOTION SHOWCASE -->
+      <div id="filmScene1" class="mn-film-scene">
+        <div class="max-w-5xl w-full grid md:grid-cols-12 gap-6 items-center relative z-10">
+          <div class="md:col-span-5 space-y-3 text-center md:text-start">
+            <span class="inline-flex px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-black">02 • مشاوي على الفحم</span>
+            <h2 class="text-3xl sm:text-5xl font-black leading-tight">نكهة <span class="text-mnAmber">الفحم</span> في كل سيخ</h2>
+            <p class="text-xs sm:text-sm mn-muted">أوصال، كباب لحم ودجاج، وشيش طاووق تُشوى طازجة بالصحن أو نصف كيلو أو كيلو عائلي.</p>
+            <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-1">
+              <button type="button" data-customize="grills-mixed-dish" class="px-4 py-2.5 rounded-xl bg-mnAmber text-white text-xs font-black cursor-pointer shadow-md">تخصيص المشاوي المشكلة (46 ر.س)</button>
+              <button type="button" data-quick-add="grills-half-chicken" class="px-4 py-2.5 rounded-xl mn-surface border text-xs font-black cursor-pointer">نصف دجاجة فحم (25 ر.س)</button>
+            </div>
+          </div>
+          <div class="md:col-span-7 relative h-[280px] sm:h-[360px] flex items-center justify-center">
+            <img id="filmS2Main" src="assets/menu/grills-mixed-dish.webp" alt="مشاوي مشكلة" class="mn-film-dish w-56 sm:w-80 rounded-3xl border-4 border-white dark:border-slate-800 z-10" />
+            <img id="filmS2Sub" src="assets/menu/grills-half-chicken.webp" alt="دجاج مشوي على الفحم" class="mn-film-dish w-36 sm:w-48 rounded-2xl border-4 border-white dark:border-slate-800 absolute -bottom-1 end-2 sm:end-8 z-20" />
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: FRESH JUICES 3D FAN SHOWCASE -->
+      <div id="filmScene2" class="mn-film-scene">
+        <div class="max-w-5xl w-full grid md:grid-cols-12 gap-6 items-center relative z-10">
+          <div class="md:col-span-5 space-y-3 text-center md:text-start">
+            <span class="inline-flex px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-black">03 • عصائر طازجة 100%</span>
+            <h2 class="text-3xl sm:text-5xl font-black leading-tight">انتعاش <span class="text-emerald-500">الفواكه</span> المعصورة للتو</h2>
+            <p class="text-xs sm:text-sm mn-muted">10 نكهات طبيعية باردة (عادي 8 ر.س / كبير 12 ر.س) مع تحكم كامل بالسكر والثلج.</p>
+            <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-1">
+              <button type="button" data-quick-add="juice-strawberry" class="px-4 py-2.5 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer shadow-md">فراولة طازج (8 ر.س)</button>
+              <button type="button" data-quick-add="juice-pomegranate" class="px-4 py-2.5 rounded-xl mn-surface border text-xs font-black cursor-pointer">رمان طازج (8 ر.س)</button>
+            </div>
+          </div>
+          <div class="md:col-span-7 relative h-[280px] sm:h-[360px] flex items-center justify-center">
+            <img id="filmJ1" src="assets/menu/juice-strawberry.webp" alt="فراولة" class="mn-film-dish w-32 sm:w-44 rounded-3xl border-4 border-white dark:border-slate-800 absolute" />
+            <img id="filmJ2" src="assets/menu/juice-kiwi.webp" alt="كيوي" class="mn-film-dish w-32 sm:w-44 rounded-3xl border-4 border-white dark:border-slate-800 absolute" />
+            <img id="filmJ3" src="assets/menu/juice-pineapple.webp" alt="أناناس" class="mn-film-dish w-32 sm:w-44 rounded-3xl border-4 border-white dark:border-slate-800 absolute" />
+            <img id="filmJ4" src="assets/menu/juice-pomegranate.webp" alt="رمان" class="mn-film-dish w-36 sm:w-48 rounded-3xl border-4 border-white dark:border-slate-800 relative z-10" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll Hint -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 text-[11px] font-bold mn-muted flex items-center gap-1.5 opacity-80">
+        <i data-lucide="mouse" class="w-3.5 h-3.5 animate-bounce"></i>
+        <span>مرّر للأسفل لمشاهدة المشاهد التفاعلية</span>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- LIVE OFFERS & AUTO-SUGGESTED BEST DEAL (Controlled from admin.html) -->
+  <section id="offersSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-6">
+    <div id="autoOfferBanner" class="hidden reveal-item rounded-3xl mn-surface border-2 border-mnBlue/35 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg"></div>
+    <div class="flex flex-wrap items-end justify-between gap-3 reveal-item">
+      <div>
+        <span class="text-xs font-black text-mnBlue dark:text-mnSky inline-flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>عروض مفعّلة الآن</span></span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-0.5">أفضل العروض والأكثر استخداماً</h2>
+      </div>
+      <span id="offersActiveBadge" class="px-3 py-1 rounded-full bg-mnBlue/12 text-mnBlue dark:text-mnSky text-xs font-black">عروض حصرية</span>
+    </div>
+    <div id="offersGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+  </section>
+
+  <!-- INTERACTIVE ACTIVATED LOYALTY VIP CARD SHOWCASE -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
+    <div class="reveal-item mn-vip-shine mn-pattern rounded-[2rem] p-6 sm:p-9 text-white shadow-2xl grid md:grid-cols-12 gap-6 items-center">
+      <div class="md:col-span-7 space-y-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-black"><i data-lucide="award" class="w-3.5 h-3.5"></i><span>نظام نقاط ماما نورة مفعّل الآن</span></span>
+        <h2 class="text-2xl sm:text-3xl font-black leading-tight">اكسب 1 نقطة على كل 1 ريال + 100 نقطة ترحيبية فوراً</h2>
+        <p class="text-xs sm:text-sm text-sky-100 leading-relaxed max-w-xl">كل 100 نقطة تساوي 1 ريال خصم فوري في السلة أو عند الكاشير بمسح رمز QR في جميع الفروع العشرة بالرياض والشرقية.</p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button id="showcaseOpenVipBtn" type="button" class="px-5 py-3 rounded-2xl bg-white text-mnBlue font-black text-xs sm:text-sm cursor-pointer shadow-lg">عرض محفظة نقاطي</button>
+          <button id="showcaseOpenQrBtn" type="button" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-black text-xs sm:text-sm cursor-pointer inline-flex items-center gap-1.5"><i data-lucide="qr-code" class="w-4 h-4"></i><span>إظهار رمز QR</span></button>
+        </div>
+      </div>
+      <div class="md:col-span-5">
+        <div class="rounded-3xl bg-white/12 backdrop-blur-md border border-white/25 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-100">رصيدك الحالي</span>
+            <span id="showcaseTierBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-black">عضو ماما نورة</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="showcasePtsBalance" class="text-4xl sm:text-5xl font-black tabular-nums">0</span>
+            <span class="text-sm font-extrabold text-sky-100">نقطة (<span id="showcaseSarVal">0</span> ر.س)</span>
+          </div>
+          <p id="showcaseHintText" class="text-[11px] text-sky-100/90 font-bold">سجّل دخولك الآن واستلم 100 نقطة ترحيبية فوراً.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED SIGNATURES -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-3 reveal-item">
+      <div>
+        <span class="text-xs font-black text-mnBlue dark:text-mnSky">مختارات ماما نورة</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-0.5">الأكثر طلباً في الفروع</h2>
+      </div>
+      <button type="button" id="featuredQuickMenuBtn" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-mnBlue dark:text-mnSky hover:underline cursor-pointer">
+        <span>عرض كامل المنيو بسرعة</span>
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="featuredGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+  </section>
+
+  <!-- FULL INTERACTIVE MENU -->
+  <section id="menu" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal-item">
+      <div>
+        <span class="text-xs font-black text-mnBlue dark:text-mnSky">قائمة الطعام الكاملة</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-0.5">منيو ماما نورة الرسمي</h2>
+      </div>
+      <div class="relative w-full md:w-80">
+        <i data-lucide="search" class="w-4 h-4 mn-muted absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none"></i>
+        <input id="menuSearchInput" type="search" placeholder="ابحث عن شاورما، فطائر، عصائر..." class="w-full ps-10 pe-4 py-3 rounded-2xl mn-surface border text-sm font-semibold focus:outline-none focus:border-mnBlue" />
+      </div>
+    </div>
+
+    <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    <div id="menuGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    <div id="emptyMenuState" class="hidden mn-surface rounded-3xl border p-12 text-center space-y-3">
+      <p class="text-base font-black">لا توجد أصناف مطابقة لبحثك</p>
+      <button id="resetFiltersBtn" type="button" class="px-5 py-2.5 rounded-xl bg-mnBlue text-white text-xs font-black cursor-pointer">إظهار جميع الأصناف</button>
+    </div>
+  </section>
+
+  <!-- ALL 10 OFFICIAL BRANCHES -->
+  <section id="branches" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4 reveal-item">
+      <div>
+        <span class="text-xs font-black text-mnBlue dark:text-mnSky">تغطية الرياض والشرقية</span>
+        <h2 class="text-2xl sm:text-3xl font-black mt-0.5">جميع فروع ماما نورة (10 فروع)</h2>
+      </div>
+      <div id="branchRegionTabs" class="flex items-center gap-2"></div>
+    </div>
+    <div id="branchTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    <div id="branchDetailCard" class="mn-surface rounded-3xl border p-5 sm:p-7 shadow-sm reveal-item"></div>
+  </section>
+
+  <!-- CLEAN FOOTER -->
+  <footer class="mn-surface border-t mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs mn-muted">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo-blue.webp" alt="ماما نورة" class="h-8 w-auto object-contain dark:hidden" />
+        <img src="assets/logo-white.webp" alt="ماما نورة" class="h-8 w-auto object-contain hidden dark:block" />
+        <span class="font-bold">جميع الحقوق محفوظة © ماما نورة</span>
+      </div>
+      <div class="flex items-center gap-4 font-bold">
+        <span>الرقم الموحّد للاستلام: <a href="tel:920012026" dir="ltr" class="text-mnBlue dark:text-mnSky font-black">920012026</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SPACIOUS 4-TAB MOBILE BOTTOM DOCK -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 mn-dock-glass px-2 py-2 shadow-2xl">
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
+      <button id="mobileQuickMenuBtn" type="button" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl cursor-pointer hover:bg-mnBlue/10">
+        <i data-lucide="utensils-crossed" class="w-5 h-5 text-mnBlue dark:text-mnSky"></i>
+        <span class="text-[11px] font-black whitespace-nowrap">المنيو</span>
+      </button>
+      <button id="mobileQrBtn" type="button" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl cursor-pointer hover:bg-mnBlue/10">
+        <i data-lucide="qr-code" class="w-5 h-5 text-mnBlue dark:text-mnSky"></i>
+        <span class="text-[11px] font-black whitespace-nowrap">رمز QR</span>
+      </button>
+      <button id="mobileVipBtn" type="button" class="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl cursor-pointer hover:bg-mnBlue/10">
+        <i data-lucide="award" class="w-5 h-5 text-mnAmber"></i>
+        <span id="mobileVipLabel" class="text-[11px] font-black whitespace-nowrap">نقاطي</span>
+      </button>
+      <button id="mobileCartBtn" type="button" class="relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl bg-mnBlue text-white cursor-pointer shadow-md shadow-mnBlue/25">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span id="mobileCartLabel" class="text-[11px] font-black whitespace-nowrap">السلة (0)</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- FAST QUICK-MENU OVERLAY SHEET -->
+  <div id="quickMenuModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="mn-sheet-up mn-surface w-full sm:max-w-3xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl border flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black flex items-center gap-2"><i data-lucide="zap" class="w-5 h-5 text-mnBlue dark:text-mnSky"></i><span>المنيو السريع</span></h3>
+          <p class="text-xs mn-muted">تصفح سريع وإضافة مباشرة بضغطة واحدة</p>
+        </div>
+        <button id="closeQuickMenuBtn" type="button" class="w-10 h-10 rounded-xl mn-surface-2 border flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="px-4 py-3 mn-surface-2 border-b space-y-2.5">
+        <input id="quickMenuSearchInput" type="search" placeholder="ابحث سريعاً عن أي صنف..." class="w-full px-4 py-2.5 rounded-xl mn-surface border text-xs sm:text-sm font-semibold focus:outline-none focus:border-mnBlue" />
+        <div id="quickMenuCats" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+      <div id="quickMenuList" class="flex-1 overflow-y-auto p-4 grid sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- SMART CATEGORY-AWARE CUSTOMIZER MODAL -->
+  <div id="customizerModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm p-3 sm:p-4 flex items-end sm:items-center justify-center">
+    <div class="mn-modal-card mn-surface w-full max-w-lg max-h-[90vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-200/70 dark:border-slate-700/60 flex items-start gap-3">
+        <img id="custThumb" src="" alt="" class="w-20 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+        <div class="flex-1 min-w-0">
+          <h3 id="custTitle" class="text-base sm:text-lg font-black"></h3>
+          <p id="custDesc" class="text-xs mn-muted mt-0.5 line-clamp-2"></p>
+        </div>
+        <button id="closeCustomizerBtn" type="button" class="w-9 h-9 rounded-xl mn-surface-2 border flex items-center justify-center shrink-0 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <div class="space-y-2">
+          <h4 id="custGroup1Title" class="text-xs font-black text-mnBlue dark:text-mnSky"></h4>
+          <div id="custGroup1Options" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div class="space-y-2">
+          <h4 id="custExtrasTitle" class="text-xs font-black text-mnBlue dark:text-mnSky"></h4>
+          <div id="custExtraOptions" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="custNoteInput" class="block text-xs font-black mn-muted">ملاحظات خاصة (اختياري)</label>
+          <input id="custNoteInput" type="text" placeholder="مثال: بدون مخلل، ثوم زيادة..." class="w-full px-3.5 py-2.5 rounded-xl mn-surface-2 border text-xs font-semibold focus:outline-none focus:border-mnBlue" />
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center gap-3">
+        <div class="inline-flex items-center gap-2 mn-surface-2 border rounded-xl p-1">
+          <button id="custQtyPlus" type="button" class="w-9 h-9 rounded-lg bg-mnBlue text-white font-black cursor-pointer">+</button>
+          <span id="custQtyVal" class="min-w-[24px] text-center text-sm font-black tabular-nums">1</span>
+          <button id="custQtyMinus" type="button" class="w-9 h-9 rounded-lg mn-surface font-black cursor-pointer">-</button>
+        </div>
+        <button id="confirmCustomAddBtn" type="button" class="flex-1 py-3.5 px-4 rounded-xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm flex items-center justify-between cursor-pointer shadow-lg shadow-mnBlue/25">
+          <span>إضافة للسلة</span>
+          <span id="custFinalPrice" class="tabular-nums">0 ر.س</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART & ORDER HISTORY DRAWER -->
+  <div id="cartOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex justify-end">
+    <div class="mn-sheet-up mn-surface w-full max-w-md h-full flex flex-col shadow-2xl border-s">
+      <div class="p-4 border-b border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between">
+        <h3 class="text-lg font-black">سلة الطلبات</h3>
+        <button id="closeCartBtn" type="button" class="w-9 h-9 rounded-xl mn-surface-2 border flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-3 mn-surface-2 border-b grid grid-cols-2 gap-2">
+        <button id="tabCurrentCartBtn" type="button" class="py-2 rounded-xl text-xs font-black cursor-pointer">الطلب الحالي</button>
+        <button id="tabOrderHistoryBtn" type="button" class="py-2 rounded-xl text-xs font-bold cursor-pointer">سجل الطلبات (<span id="historyCountBadge">0</span>)</button>
+      </div>
+
+      <div id="cartCurrentTabPanel" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="space-y-2">
+          <label for="cartBranchSelect" class="block text-xs font-black mn-muted">الفرع المختار</label>
+          <select id="cartBranchSelect" class="w-full px-3.5 py-2.5 rounded-xl mn-surface-2 border text-xs font-bold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-fulfill="pickup" class="fulfill-btn py-2.5 rounded-xl text-xs font-black cursor-pointer border">استلام من الفرع</button>
+          <button type="button" data-fulfill="delivery" class="fulfill-btn py-2.5 rounded-xl text-xs font-black cursor-pointer border">توصيل لموقعك</button>
+        </div>
+        <div id="deliveryAddressWrap" class="hidden space-y-2.5 p-3.5 rounded-2xl mn-surface-2 border">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black">موقع التوصيل</span>
+            <button id="autoLocateBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-mnBlue text-white text-[11px] font-black cursor-pointer"><i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i><span>تحديد موقعي</span></button>
+          </div>
+          <div id="deliveryMiniMapWrap" class="hidden space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span id="mapCoordsReadout" class="mn-muted">اضغط على الخريطة</span>
+              <div class="inline-flex rounded-lg mn-surface border p-0.5">
+                <button id="mapLayerStreetBtn" type="button" class="px-2 py-1 rounded-md bg-mnBlue text-white cursor-pointer">خريطة</button>
+                <button id="mapLayerSatBtn" type="button" class="px-2 py-1 rounded-md mn-muted cursor-pointer">قمر صناعي</button>
+              </div>
+            </div>
+            <div id="deliveryMiniMap" class="w-full h-44 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700"></div>
+          </div>
+          <input id="deliveryAddressInput" type="text" placeholder="الحي، الشارع، رقم المبنى..." class="w-full px-3.5 py-2.5 rounded-xl mn-surface border text-xs font-semibold" />
+        </div>
+
+        <div id="cartItemsContainer" class="space-y-2.5"></div>
+
+        <div class="space-y-2">
+          <span class="block text-xs font-black mn-muted">طريقة الدفع</span>
+          <div id="paymentMethodsGrid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <div id="cartPickupCodNote" class="hidden rounded-2xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 p-3 text-xs font-bold text-mnBlue dark:text-mnSky">
+          عند الاستلام والدفع في الفرع، اعرض رمز QR للكاشير لخصم نقاطك أو إضافتها مباشرة.
+        </div>
+
+        <div id="cartAutoOfferBox" class="hidden rounded-2xl bg-mnBlue/10 border border-mnBlue/30 p-3.5 space-y-2"></div>
+        <div id="cartAppliedOfferRow" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-500/30 p-3 flex items-center justify-between gap-2 text-xs font-black text-emerald-700 dark:text-emerald-300">
+          <span id="cartAppliedOfferLabel"></span>
+          <button id="removeAppliedOfferBtn" type="button" class="text-[11px] text-rose-500 font-black cursor-pointer">إزالة</button>
+        </div>
+
+        <div id="cartRedeemRow" class="hidden rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span class="text-emerald-700 dark:text-emerald-300">النقاط</span>
+            <span>متاح: <strong id="cartAvailPts">0</strong> (<span id="cartAvailSar">0</span> ر.س)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="redeemPtsMinusBtn" type="button" class="w-8 h-8 rounded-lg mn-surface border font-black cursor-pointer">-</button>
+            <span class="flex-1 text-center text-xs font-black"><span id="cartRedeemPtsVal">0</span> نقطة (خصم <span id="cartRedeemSar">0</span> ر.س)</span>
+            <button id="redeemPtsPlusBtn" type="button" class="w-8 h-8 rounded-lg mn-surface border font-black cursor-pointer">+</button>
+            <button id="redeemPtsAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black cursor-pointer">الكل</button>
+          </div>
+        </div>
+
+        <input id="cartNotesInput" type="text" placeholder="ملاحظة عامة للطلب (اختياري)..." class="w-full px-3.5 py-2.5 rounded-xl mn-surface-2 border text-xs font-semibold" />
+
+        <div class="rounded-2xl mn-surface-2 border p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="mn-muted">النقاط</span>
+            <span id="cartEarnPreview" class="text-mnBlue dark:text-mnSky font-black">+0 نقطة</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/60">
+            <span class="text-sm font-black">الإجمالي</span>
+            <span id="cartTotalPrice" class="text-2xl font-black text-mnBlue dark:text-mnSky tabular-nums">0 ر.س</span>
+          </div>
+        </div>
+
+        <div class="space-y-2 pb-2">
+          <button id="placeDirectOrderBtn" type="button" class="w-full py-3.5 rounded-2xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm cursor-pointer shadow-lg shadow-mnBlue/25">تأكيد وإرسال الطلب</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="copyOrderBtn" type="button" class="py-2.5 rounded-xl mn-surface-2 border text-xs font-extrabold cursor-pointer">نسخ الملخص</button>
+            <button id="clearCartBtn" type="button" class="py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-extrabold cursor-pointer">إفراغ السلة</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cartHistoryTabPanel" class="hidden flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- AUTH / RESEND OTP MODAL -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="mn-modal-card mn-surface w-full max-w-md rounded-3xl border p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="authModalTitle" class="text-xl font-black">تسجيل الدخول</h3>
+          <p id="authModalSub" class="text-xs mn-muted mt-1"></p>
+        </div>
+        <button id="closeAuthBtn" type="button" class="w-9 h-9 rounded-xl mn-surface-2 border flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="authProfileState" class="hidden space-y-4">
+        <div class="rounded-2xl mn-surface-2 border p-4 flex items-center gap-3">
+          <span id="profileAvatarInitial" class="w-12 h-12 rounded-2xl bg-mnBlue text-white text-lg font-black flex items-center justify-center shrink-0">م</span>
+          <div class="min-w-0">
+            <p id="profileNameText" class="text-base font-black truncate"></p>
+            <p id="profilePhoneText" dir="ltr" class="text-xs font-bold text-mnBlue dark:text-mnSky text-end"></p>
+            <p id="profileEmailText" dir="ltr" class="text-[11px] mn-muted truncate text-end"></p>
+          </div>
+        </div>
+        <button id="logoutBtn" type="button" class="w-full py-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-black cursor-pointer">تسجيل الخروج</button>
+      </div>
+      <form id="authStep1Form" class="space-y-3">
+        <input id="authNameInput" type="text" required placeholder="الاسم الكامل" class="w-full px-4 py-3 rounded-xl mn-surface-2 border text-sm font-semibold" />
+        <input id="authPhoneInput" type="tel" dir="ltr" required placeholder="05XXXXXXXX" class="w-full px-4 py-3 rounded-xl mn-surface-2 border text-sm font-semibold text-end" />
+        <input id="authEmailInput" type="email" dir="ltr" required placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl mn-surface-2 border text-sm font-semibold text-end" />
+        <p id="authStep1Error" class="hidden text-xs text-rose-500 font-bold"></p>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-mnBlue hover:bg-mnDark text-white font-black text-sm cursor-pointer">إرسال رمز التحقق</button>
+      </form>
+      <form id="authStep2Form" class="hidden space-y-4 text-center">
+        <p class="text-xs mn-muted">تم إرسال رمز التحقق إلى <strong id="otpTargetEmail" dir="ltr"></strong></p>
+        <p id="otpDeliveryNote" class="text-xs font-bold text-mnBlue dark:text-mnSky"></p>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="4" required placeholder="••••" class="w-40 mx-auto block px-4 py-3 rounded-2xl mn-surface-2 border text-center text-2xl font-black tracking-[0.5em]" />
+        <p id="otpError" class="hidden text-xs text-rose-500 font-bold">الرمز غير صحيح، حاول مرة أخرى</p>
+        <div class="flex gap-2">
+          <button id="backToStep1Btn" type="button" class="px-4 py-3 rounded-xl mn-surface-2 border text-xs font-bold cursor-pointer">رجوع</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-mnBlue text-white text-sm font-black cursor-pointer">تحقق ودخول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ORDER TRACKER MODAL -->
+  <div id="trackerModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="mn-modal-card mn-surface w-full max-w-md max-h-[88vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between">
+        <h3 id="trackerOrderTitle" class="text-lg font-black">تتبع الطلب</h3>
+        <button id="closeTrackerBtn" type="button" class="w-9 h-9 rounded-xl mn-surface-2 border flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="trackerModalBody" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- VIP LOYALTY CARD MODAL -->
+  <div id="vipModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="mn-modal-card mn-surface w-full max-w-md max-h-[90vh] rounded-3xl border flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between">
+        <h3 class="text-lg font-black">نقاطي وبطاقة العميل</h3>
+        <button id="closeVipBtn" type="button" class="w-9 h-9 rounded-xl mn-surface-2 border flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="vipModalBody" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN QR MODAL -->
+  <div id="qrFullscreenModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md p-4 flex items-center justify-center">
+    <div class="w-full max-w-sm relative">
+      <button id="closeQrFullBtn" type="button" class="absolute -top-12 end-0 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div id="qrFullscreenBody" class="mn-modal-card"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST -->
+  <div id="toastBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-black shadow-2xl items-center gap-2 whitespace-nowrap">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script src="loyalty.js?v=4"></script>
+  <script src="offers.js?v=4"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
